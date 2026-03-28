@@ -1,5 +1,6 @@
 $QmkRoot = $args[0]
 $toolRoot = Split-Path -Parent $PSScriptRoot
+$serverPath = Join-Path $toolRoot "server.js"
 if (Get-Command node -ErrorAction SilentlyContinue) {
     $nodePath = (Get-Command node -ErrorAction SilentlyContinue).Source
 } else {
@@ -22,16 +23,19 @@ if ($existing) {
 }
 
 $commandParts = @()
+$escapedToolRoot = $toolRoot.Replace("'", "''")
+$escapedServerPath = $serverPath.Replace("'", "''")
 if ($QmkRoot) {
     $escapedRoot = $QmkRoot.Replace("'", "''")
     $commandParts += "`$env:KICK75_QMK_ROOT = '$escapedRoot'"
 }
 $escapedNodePath = $nodePath.Replace("'", "''")
-$commandParts += "& '$escapedNodePath' 'server.js'"
+$commandParts += "Set-Location '$escapedToolRoot'"
+$commandParts += "& '$escapedNodePath' '$escapedServerPath'"
 $command = $commandParts -join "; "
 
 Start-Process -FilePath "powershell.exe" `
-    -ArgumentList @("-NoExit", "-ExecutionPolicy", "Bypass", "-Command", $command) `
+    -ArgumentList @("-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", $command) `
     -WorkingDirectory $toolRoot
 
 Write-Host "Kick75 app started at http://127.0.0.1:41775"
