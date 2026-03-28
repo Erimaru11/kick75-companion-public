@@ -1,0 +1,13 @@
+#pragma once
+
+// Local compile-time settings for the Kick75 wireless fork.
+// Keeping them in one file makes small firmware tweaks safer.
+#define KICK75_LINK_TIMEOUT_SECONDS 120
+#define KICK75_IDLE_SLEEP_MINUTES 6
+#define KICK75_DISCONNECT_SLEEP_SECONDS 60
+
+#define KICK75_DEFAULT_RGB_MATRIX_MODE RGB_MATRIX_SOLID_COLOR
+#define KICK75_DEFAULT_RGB_SPEED (255 - RGB_MATRIX_SPD_STEP * 2)
+#define KICK75_DEFAULT_RGB_HUE 255
+#define KICK75_DEFAULT_RGB_SAT 255
+#define KICK75_DEFAULT_RGB_BRIGHTNESS (RGB_MATRIX_MAXIMUM_BRIGHTNESS - RGB_MATRIX_VAL_STEP * 2)

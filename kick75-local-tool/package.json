@@ -1,0 +1,9 @@
+{
+  "name": "kick75-local-tool",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local firmware configurator for the NuPhy Kick75 QMK fork",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

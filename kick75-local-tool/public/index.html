@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kick75 Companion</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell" id="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">NuPhy Kick75 Companion</p>
+        <h1>Battery, Wireless, RGB</h1>
+        <p class="lede">
+          Check battery and connection status, adjust RGB live over USB, and save safer startup defaults for Kick75.
+        </p>
+      </div>
+
+      <figure class="hero-visual">
+        <img src="/Kick75.webp" alt="NuPhy Kick75 keyboard" class="hero-image">
+      </figure>
+
+      <article class="connection-panel">
+        <div class="status-head">
+          <span class="status-label">Connection</span>
+          <span id="deviceBadge" class="badge muted">Not connected</span>
+        </div>
+
+        <strong id="connectionLead" class="connection-lead">USB not connected</strong>
+        <p id="connectionHint" class="fine-print">
+          Connect over USB, then allow access once in Chrome or Edge.
+        </p>
+
+        <button id="connectButton" class="connect-cta">
+          <span class="cta-icon">
+            <img src="/icons/usb.svg" alt="" class="ui-icon ui-icon-invert">
+          </span>
+          <span class="cta-copy">
+            <strong>Connect Keyboard</strong>
+            <small>Allow access and start live controls</small>
+          </span>
+        </button>
+
+        <div class="hero-actions">
+          <a id="viaLink" class="ghost link-button via-button" target="_blank" rel="noreferrer">
+            <span class="button-content">
+              <img src="/icons/via.png" alt="" class="via-logo">
+              <span class="button-label">Open</span>
+            </span>
+          </a>
+          <button id="disconnectButton" class="danger-button">Disconnect</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel main-grid">
+      <article class="status-card battery-card">
+        <div class="status-head">
+          <span class="status-label">Battery</span>
+          <span id="chargeBadge" class="badge muted">USB only</span>
+        </div>
+
+        <div class="battery-row">
+          <div class="battery-ring is-empty">
+            <div class="battery-ring-value" id="batteryPercent">USB</div>
+          </div>
+          <div class="battery-copy">
+            <strong id="batterySummary">USB not connected</strong>
+            <p id="batteryHint" class="fine-print">
+              Battery and live RGB work here over USB. Bluetooth battery is not shown in this app.
+            </p>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <div class="status-head compact">
+          <span class="status-label">Wireless</span>
+          <button id="refreshDeviceButton" class="ghost compact-button">
+            <span class="button-content">
+              <img src="/icons/refresh-cw.svg" alt="" class="ui-icon ui-icon-muted">
+              <span class="button-label">Refresh Device</span>
+            </span>
+          </button>
+        </div>
+
+        <div id="wirelessEmpty" class="empty-state">
+          <strong>Connect to view</strong>
+          <p>Link mode, RF state, BT slot, and sleep status show up here after connection.</p>
+        </div>
+
+        <div id="wirelessMetrics" class="kv-grid hidden">
+          <div><span>Link mode</span><strong id="linkModeValue">--</strong></div>
+          <div><span>RF state</span><strong id="rfStateValue">--</strong></div>
+          <div><span>BT slot</span><strong id="btSlotValue">--</strong></div>
+          <div><span>Sleep</span><strong id="sleepStateValue">--</strong></div>
+        </div>
+
+        <div class="action-inline">
+          <button id="toggleSleepButton" class="secondary-button">Toggle Sleep</button>
+        </div>
+      </article>
+
+      <article class="status-card rgb-card">
+        <div class="rgb-header">
+          <div>
+            <span class="status-label">RGB Live Control</span>
+            <h2 class="rgb-title">Control</h2>
+          </div>
+          <span id="liveRgbBadge" class="badge muted">USB required</span>
+        </div>
+
+        <div class="rgb-block">
+          <label>
+            <span class="rgb-label-line">
+              <span class="rgb-label-icon">
+                  <img src="/icons/zap.svg" alt="" class="ui-icon ui-icon-accent">
+              </span>
+              <span>Lighting Effect</span>
+            </span>
+            <select id="rgbMode"></select>
+          </label>
+        </div>
+
+        <div class="range-stack">
+          <label class="range-field">
+            <span class="range-head">
+              <span class="rgb-label-line">
+                <span class="rgb-label-icon">
+                  <img src="/icons/sliders-horizontal.svg" alt="" class="ui-icon ui-icon-accent">
+                </span>
+                <span>Speed</span>
+              </span>
+              <output id="rgbSpeedValue">0</output>
+            </span>
+            <input id="rgbSpeed" class="slider slider-speed" type="range" min="0" max="255" step="1">
+          </label>
+
+          <label class="range-field">
+            <span class="range-head">
+              <span class="rgb-label-line">
+                <span class="rgb-label-icon">
+                  <img src="/icons/palette.svg" alt="" class="ui-icon ui-icon-accent">
+                </span>
+                <span>Hue</span>
+              </span>
+              <output id="rgbHueValue">0</output>
+            </span>
+            <input id="rgbHue" class="slider slider-hue" type="range" min="0" max="255" step="1">
+          </label>
+
+          <label class="range-field">
+            <span class="range-head">
+              <span class="rgb-label-line">
+                <span class="rgb-label-icon">
+                  <img src="/icons/settings.svg" alt="" class="ui-icon ui-icon-accent">
+                </span>
+                <span>Saturation</span>
+              </span>
+              <output id="rgbSatValue">0</output>
+            </span>
+            <input id="rgbSat" class="slider slider-sat" type="range" min="0" max="255" step="1">
+          </label>
+
+          <label class="range-field">
+            <span class="range-head">
+              <span class="rgb-label-line">
+                <span class="rgb-label-icon">
+                  <img src="/icons/sun.svg" alt="" class="ui-icon ui-icon-accent">
+                </span>
+                <span>Brightness</span>
+              </span>
+              <output id="rgbBrightnessValue">0</output>
+            </span>
+            <input id="rgbBrightness" class="slider slider-brightness" type="range" min="0" max="255" step="1">
+          </label>
+        </div>
+
+        <div class="rgb-preview">
+          <div id="rgbSwatch" class="rgb-swatch"></div>
+          <div class="rgb-preview-copy">
+            <strong id="liveRgbMode">--</strong>
+            <p id="liveRgbSummary" class="fine-print">
+              Connect the keyboard over USB to preview RGB instantly and save it to the device.
+            </p>
+            <div class="rgb-code-row">
+              <code id="liveRgbColor">--</code>
+              <span class="hex-pill">HEX</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-grid">
+            <button id="readLiveRgbButton" class="ghost">
+              <span class="button-content">
+                <img src="/icons/refresh-cw.svg" alt="" class="ui-icon ui-icon-muted">
+                <span class="button-label">Read Current RGB</span>
+              </span>
+            </button>
+            <button id="previewLiveRgbButton" class="secondary-button">
+              <span class="button-content">
+                <img src="/icons/palette.svg" alt="" class="ui-icon ui-icon-accent">
+                <span class="button-label">Preview Live RGB</span>
+              </span>
+            </button>
+            <button id="saveLiveRgbButton">
+              <span class="button-content">
+                <img src="/icons/arrow-down-to-line.svg" alt="" class="ui-icon ui-icon-invert">
+                <span class="button-label">Save RGB</span>
+              </span>
+            </button>
+        </div>
+
+        <div class="rgb-note">
+          <p class="hint note-line">
+            <img src="/icons/info.svg" alt="" class="ui-icon ui-icon-accent">
+            <span><strong>Preview:</strong> applies now, resets after reboot.</span>
+          </p>
+          <p class="hint note-line">
+            <img src="/icons/info.svg" alt="" class="ui-icon ui-icon-accent">
+            <span><strong>Save:</strong> stores to keyboard memory and stays after reboot.</span>
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <details class="panel firmware-panel" open>
+      <summary class="details-summary">
+        <div>
+          <span class="status-label">Firmware Defaults</span>
+          <strong>Startup defaults and sleep timing</strong>
+        </div>
+        <span class="summary-hint">Collapse</span>
+      </summary>
+
+      <div class="summary-bar">
+        <span class="summary-token"><span>Sleep</span><strong id="disconnectSummary">--</strong></span>
+        <span class="summary-token"><span>Idle</span><strong id="idleSummary">--</strong></span>
+        <span class="summary-token"><span>Timeout</span><strong id="linkSummary">--</strong></span>
+        <span class="summary-token"><span>RGB</span><strong id="rgbSummary" class="wrap-value">--</strong></span>
+      </div>
+
+      <div class="editor-grid firmware-grid">
+        <article class="card">
+          <h2>Wireless Safety</h2>
+
+          <label>
+            Disconnect sleep
+            <div class="input-with-suffix">
+              <input id="disconnectSleep" type="number" min="5" max="600" inputmode="numeric">
+              <span class="input-suffix">sec</span>
+            </div>
+            <span class="hint">How long Bluetooth can drop before the keyboard sleeps.</span>
+          </label>
+
+          <label>
+            Idle sleep
+            <div class="input-with-suffix">
+              <input id="idleSleep" type="number" min="1" max="240" inputmode="numeric">
+              <span class="input-suffix">min</span>
+            </div>
+            <span class="hint">Minutes of idle time before wireless sleep starts.</span>
+          </label>
+
+          <label>
+            Link timeout
+            <div class="input-with-suffix">
+              <input id="linkTimeout" type="number" min="30" max="600" inputmode="numeric">
+              <span class="input-suffix">sec</span>
+            </div>
+            <span class="hint">How long pairing mode stays open before timing out.</span>
+          </label>
+        </article>
+
+        <article class="card">
+          <h2>Write To Firmware</h2>
+          <p class="fine-print">
+            The RGB mode and HSV values above can also be saved as startup defaults in firmware.
+          </p>
+          <div class="summary soft-summary" id="summary"></div>
+
+          <div class="action-inline firmware-actions">
+            <button id="reloadButton" class="ghost">Reload Config</button>
+            <button id="saveProfileButton" class="ghost">Save Profile</button>
+            <button id="applyButton">Apply to Firmware</button>
+          </div>
+        </article>
+      </div>
+    </details>
+
+    <details class="panel meta-panel">
+      <summary class="details-summary">
+        <div>
+          <span class="status-label">Developer Info</span>
+          <strong>Paths and diagnostics</strong>
+        </div>
+        <span class="summary-hint">Expand</span>
+      </summary>
+
+      <div class="meta-row">
+        <span>Firmware root</span>
+        <code id="firmwareRoot">Loading...</code>
+      </div>
+      <div class="meta-row">
+        <span>Config file</span>
+        <code id="configPath">Loading...</code>
+      </div>
+      <div class="meta-row">
+        <span>Build helper</span>
+        <code>build.cmd -QmkRoot "C:\path\to\qmk_firmware"</code>
+      </div>
+      <div class="meta-row">
+        <span>Last status</span>
+        <strong id="statusText">Loading...</strong>
+      </div>
+    </details>
+  </main>
+
+  <section id="toastTray" class="toast-tray" aria-live="polite" aria-atomic="false"></section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
