@@ -34,14 +34,14 @@ This repository contains:
 
 ## Repo Layout
 
-firmware-patch/
+`firmware-patch/`
     public source of truth for the Kick75 firmware patch
     sync this into keyboards/nuphy/kick75/ansi/ inside a real QMK repo
 
-kick75-local-tool/
+`kick75-local-tool/`
     local companion app, launcher scripts, and build/sync helpers
 
-KICK75_WORKFLOW.md
+`KICK75_WORKFLOW.md`
     build, flash, and daily workflow notes
 
 
