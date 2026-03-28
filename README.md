@@ -1,6 +1,10 @@
 # NuPhy Kick75 Companion
 
-Local companion project for the NuPhy Kick75 custom QMK fork.
+<p align="center">
+  <img src="./assets/kick_site.png" alt="Kick75 Companion" width="1000">
+</p>
+
+Local companion app and firmware patch set for the NuPhy Kick75.
 
 This repository contains:
 
