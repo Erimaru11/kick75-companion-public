@@ -18,7 +18,7 @@
         <path stroke="#ffc94e" stroke-width="4" stroke-linecap="round" d="M17 28h15"/>
       </svg>
       <div>
-        <h1>NuPhy Companion <span id="deviceBadge" class="badge muted">Not connected</span></h1>
+        <h1><span id="model">NuPhy Companion</span> <span id="deviceBadge" class="badge muted">Not connected</span></h1>
         <p id="connectionHint" role="status">Connect over USB in Chrome or Edge.</p>
       </div>
       <nav>
@@ -32,37 +32,91 @@
         <button id="disconnectButton" disabled class="ghost">Disconnect</button>
       </nav>
     </header>
-    <article class="panel air-status">
+    <section class="bench">
+      <div class="instrument">
+        <div id="board" aria-hidden="true"></div>
+        <div class="rail">
+          <span id="identity">USB · QMK / VIA</span>
+          <button class="ghost" id="refresh" disabled>Refresh</button>
+        </div>
+        <dl id="specs" hidden></dl>
+        <div id="sleepRow" hidden>
+          <span id="power"></span><button class="secondary-button" id="sleep"></button>
+        </div>
+      </div>
+      <section id="intro">
+        <h2>Connect over USB</h2>
+        <p>Switch to wired mode. In Chrome or Edge, choose Connect keyboard and select your NuPhy.</p>
+        <h3>QMK / VIA models</h3>
+        <p id="supported"></p>
+        <p>Wireless receivers and NuPhyIO are unsupported.</p>
+      </section>
+      <section id="lighting" hidden>
+        <div class="status-head"><h2>Lighting</h2><output id="hex"></output></div>
+        <label id="effectRow">Effect<select id="effect"></select></label>
+        <div id="ranges"></div>
+        <div class="action-grid">
+          <button class="ghost" id="read">Read</button>
+          <button id="apply">Preview</button>
+          <button class="secondary-button" id="save" hidden>Save to keyboard</button>
+        </div>
+        <details class="presets">
+          <summary>Local profiles</summary>
+          <form id="presetForm"><input id="presetName" aria-label="Profile name" placeholder="Profile name" maxlength="32" required><button>Save locally</button></form>
+          <div id="presetList"></div>
+        </details>
+      </section>
+    </section>
+    <div id="diagnostics" hidden>
+    <article class="panel card">
       <div class="status-head">
-        <h2><span id="model">Keyboard information</span></h2>
-        <span class="badge muted">Web beta</span>
+        <h2>Wireless diagnostics</h2>
+        <span class="badge muted" id="firmwareVersion">Firmware —</span>
       </div>
-      <dl>
-        <div><dt>USB ID</dt><dd id="usbId">—</dd></div>
-        <div><dt>VIA protocol</dt><dd id="protocol">—</dd></div>
-        <div><dt>Keymap layers</dt><dd id="layers">—</dd></div>
-        <div><dt>Uptime at refresh</dt><dd id="uptime">—</dd></div>
-      </dl>
-      <button id="refresh" class="ghost" disabled>Refresh</button>
+      <p class="hint" id="diagInfo">Connect via USB to read this session.</p>
+      <div id="diagStats" class="summary-bar"></div>
+      <p class="hint">Bluetooth and 2.4 GHz · Counters reset on reboot.</p>
     </article>
-    <article class="panel" id="lighting" hidden>
-      <h2>RGB brightness</h2>
-      <div class="action-inline">
-        <input type="range" min="0" max="255" id="brightness" aria-label="Brightness">
-        <output id="percent" for="brightness"></output>
-        <button id="apply">Apply temporarily</button>
+
+    <article class="panel history">
+      <div class="status-head">
+        <h2>Device history</h2>
+        <div class="history-actions">
+          <button class="secondary-button" id="exportHistory" disabled>Export CSV</button>
+          <button class="ghost" id="clearHistory" disabled>Clear history</button>
+        </div>
       </div>
-      <p>No save command is sent. Refresh to read the keyboard settings.</p>
+      <p class="hint">Times reflect USB sync, not individual events.</p>
+      <div id="sessionReview" hidden>
+        <strong id="reviewTitle"></strong>
+        <p id="reviewDetails"></p>
+        <p id="reviewNote"></p>
+      </div>
+      <div class="editor-grid">
+        <section>
+          <h3>Battery history</h3>
+          <div id="plot" hidden>
+            <output id="reading"></output>
+            <svg id="levels" viewBox="0 0 400 130" role="img" aria-label="Last wireless charge by USB report time"></svg>
+            <input id="sample" type="range" min="0" aria-label="Select USB report">
+            <p>Last wireless level per report · oldest to newest</p>
+          </div>
+          <div id="batteryHistory" class="history-list"></div>
+        </section>
+        <section>
+          <h3>Diagnostic log</h3>
+          <div id="diagnosticLog" class="history-list"></div>
+        </section>
+      </div>
+      <p id="storageNote" class="hint">Last 500 snapshots in this browser. All Kick75 keyboards share this history.</p>
     </article>
-    <article class="panel">
-      <h2>Supported USB models</h2>
-      <p id="supported"></p>
-      <p>Use wired mode with QMK/VIA firmware. Select your keyboard when prompted. Bluetooth, wireless receivers and NuPhyIO are not supported.</p>
-      <p>Features depend on firmware. Use Open VIA for key mapping.</p>
-    </article>
-    <p>Independent community project. Device data stays in your browser.</p>
+
+
+    </div>
+    <footer>Independent NuPhy utility · Data stays in this browser <a href="https://github.com/Erimaru11/kick75-companion-public" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
   </main>
   <script src="./models.js"></script>
+  <script src="./history.js"></script>
   <script src="./companion.js"></script>
 </body>
 </html>

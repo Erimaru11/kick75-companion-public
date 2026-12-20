@@ -11,8 +11,13 @@ Kick75, Air60 V2, Air75 V2, Air96 V2, Halo75 V2, Halo96 V2 and Gem80.
 Tested with simulated reports. Hardware revisions may differ. No Bluetooth,
 wireless receivers or NuPhyIO support.
 
-The site reads VIA version, layers and uptime. Temporary brightness control
-appears on compatible VIA RGB Matrix devices. No settings are written on connect.
+The web app probes VIA version, layers, uptime and RGB Matrix controls. Standard
+VIA exposes no reliable effect list, so use VIA to select other effects.
+Kick75 D1 adds battery readings, sleep control, diagnostic counters, charge
+history, CSV export and full RGB profiles with optional device save.
+The keyboard drawing is a color preview, not a physical layout.
+Profiles and reports stay in this browser, separate from localhost.
+No settings are written on connect.
 For maintainers, run `node build-pages.js` to build the static site in `.build/pages`.
 
 ## Local Kick75 edition
