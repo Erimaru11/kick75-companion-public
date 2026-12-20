@@ -1,4 +1,23 @@
-# NuPhy Kick75 Companion
+# NuPhy Companion
+
+**[Open NuPhy Companion in your browser](https://erimaru11.github.io/kick75-companion-public/)** · Community web beta
+
+Use desktop Chrome or Edge, connect in wired mode and select **Connect keyboard**.
+No install or firmware change is required for compatible QMK/VIA devices.
+The browser asks for permission first. A single authorized keyboard reconnects on page load.
+
+Experimental ANSI USB profiles from [NuPhy](https://github.com/nuphy-src/qmk_firmware/tree/nuphy-keyboards/keyboards/nuphy):
+Kick75, Air60 V2, Air75 V2, Air96 V2, Halo75 V2, Halo96 V2 and Gem80.
+Tested with simulated reports. Hardware revisions may differ. No Bluetooth,
+wireless receivers or NuPhyIO support.
+
+The site reads VIA version, layers and uptime. Temporary brightness control
+appears on compatible VIA RGB Matrix devices. No settings are written on connect.
+For maintainers, run `node build-pages.js` to build the static site in `.build/pages`.
+
+## Local Kick75 edition
+
+The following tools and firmware are for Kick75 only. Never flash this image on another model.
 
 <p align="center">
   <img src="./assets/kick_site.png" alt="Kick75 Companion" width="1000">

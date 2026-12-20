@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NuPhy Companion</title>
+  <script src="./appearance.js"></script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell" id="shell">
+    <header class="hero">
+      <svg class="device-mark" viewBox="0 0 56 40" fill="none" aria-hidden="true">
+        <rect x="1" y="2" width="54" height="36" rx="8" fill="currentColor"/>
+        <path stroke="var(--surface)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7" d="M9 11h34M9 19h26M9 28h3M40 28h8"/>
+        <circle cx="47" cy="11" r="3" fill="#ff7456"/>
+        <path stroke="#669cff" stroke-width="4" stroke-linecap="round" d="M40 19h7"/>
+        <path stroke="#ffc94e" stroke-width="4" stroke-linecap="round" d="M17 28h15"/>
+      </svg>
+      <div>
+        <h1>NuPhy Companion <span id="deviceBadge" class="badge muted">Not connected</span></h1>
+        <p id="connectionHint" role="status">Connect over USB in Chrome or Edge.</p>
+      </div>
+      <nav>
+        <select id="theme" aria-label="Theme" title="Theme">
+          <option value="auto">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <a id="viaLink" href="https://usevia.app/" target="_blank" rel="noreferrer">Open VIA ↗</a>
+        <button id="connectButton"><img src="./icons/usb.svg" alt="" class="ui-icon ui-icon-invert">Connect keyboard</button>
+        <button id="disconnectButton" disabled class="ghost">Disconnect</button>
+      </nav>
+    </header>
+    <article class="panel air-status">
+      <div class="status-head">
+        <h2><span id="model">Keyboard information</span></h2>
+        <span class="badge muted">Web beta</span>
+      </div>
+      <dl>
+        <div><dt>USB ID</dt><dd id="usbId">—</dd></div>
+        <div><dt>VIA protocol</dt><dd id="protocol">—</dd></div>
+        <div><dt>Keymap layers</dt><dd id="layers">—</dd></div>
+        <div><dt>Uptime at refresh</dt><dd id="uptime">—</dd></div>
+      </dl>
+      <button id="refresh" class="ghost" disabled>Refresh</button>
+    </article>
+    <article class="panel" id="lighting" hidden>
+      <h2>RGB brightness</h2>
+      <div class="action-inline">
+        <input type="range" min="0" max="255" id="brightness" aria-label="Brightness">
+        <output id="percent" for="brightness"></output>
+        <button id="apply">Apply temporarily</button>
+      </div>
+      <p>No save command is sent. Refresh to read the keyboard settings.</p>
+    </article>
+    <article class="panel">
+      <h2>Supported USB models</h2>
+      <p id="supported"></p>
+      <p>Use wired mode with QMK/VIA firmware. Select your keyboard when prompted. Bluetooth, wireless receivers and NuPhyIO are not supported.</p>
+      <p>Features depend on firmware. Use Open VIA for key mapping.</p>
+    </article>
+    <p>Independent community project. Device data stays in your browser.</p>
+  </main>
+  <script src="./models.js"></script>
+  <script src="./companion.js"></script>
+</body>
+</html>
