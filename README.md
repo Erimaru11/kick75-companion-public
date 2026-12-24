@@ -16,6 +16,10 @@ VIA exposes no reliable effect list, so use VIA to select other effects.
 Kick75 D1 adds battery readings, sleep control, diagnostic counters, charge
 history, CSV export and full RGB profiles with optional device save.
 D2 adds battery changes and sampling rates for awake and sleep-flag intervals.
+D3 retains D2 diagnostics and adds Side lights for Kick75 ANSI. Preview changes
+the running effect. Save to keyboard persists it. Revert to saved reapplies
+the saved values. Press Read after using Fn + M shortcuts. Status indicators
+can temporarily override the selected effect.
 
 On VIA 9–13, select a layer and an ANSI key to read its assignment. Save key
 writes immediately and checks the result. Undo covers the last edit until refresh.

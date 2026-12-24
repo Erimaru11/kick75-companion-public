@@ -91,7 +91,7 @@ function renderDiagnostics(buffer) {
   const info = document.querySelector("#diagInfo");
   const stats = document.querySelector("#diagStats");
   stats.replaceChildren();
-  if (buffer.length < 32 || ![0xd1,0xd2].includes(buffer[15])) {
+  if (buffer.length < 32 || ![0xd1,0xd2,0xd3].includes(buffer[15])) {
     info.textContent = "Install the diagnostic firmware to see counters.";
     return;
   }
@@ -174,6 +174,7 @@ function describe(label, value) {
   el("specs").append(dt,dd);
 }
 function clearPanels() {
+  sideLightsUI.reset();
   keyTools.reset();
   d1 = customRgb = false;
   values = {};
@@ -185,10 +186,15 @@ function clearPanels() {
 }
 async function displayD1(report) {
   const bytes = new Uint8Array(report.buffer, report.byteOffset, report.byteLength);
-  if (bytes[3] !== 1 || ![0xd1,0xd2].includes(bytes[15])) throw new Error("Diagnostic status unavailable");
+  if (bytes[3] !== 1 || ![0xd1,0xd2,0xd3].includes(bytes[15])) throw new Error("Diagnostic status unavailable");
   renderDiagnostics(bytes);
   keyTools.system(bytes[14]);
-  if (bytes[15] === 0xd2) renderPeriods(await exchange(device,8,0,21).catch(()=>null));
+  const owner=device;
+  if (bytes[15] >= 0xd2) renderPeriods(await exchange(owner,8,0,21).catch(()=>null));
+  if (bytes[15] === 0xd3 && device===owner && owner) {
+    await sideLightsUI.connect(owner,(cmd,id,data)=>exchange(owner,cmd,0,id,...data),
+      action=>busy ? Promise.reject(Error("Keyboard busy. Try again.")) : run(action));
+  }
   const powered = bytes[5] & 1;
   const level = powered ? bytes[28] : bytes[4];
   el("power").textContent = (powered ? (bytes[5] === 3 ? "Charging" : "USB power") : "Battery") +
@@ -327,7 +333,7 @@ async function refresh() {
     const model = identify(target);
     if (model === keyboards.kick75) {
       const report = await exchange(target,8,0,16).catch(()=>null);
-      if (report && [209,210].includes(report.getUint8(15)) && report.getUint8(3) === 1) {
+      if (report && [209,210,211].includes(report.getUint8(15)) && report.getUint8(3) === 1) {
         await displayD1(report);
         d1 = true;
       }
