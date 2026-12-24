@@ -342,7 +342,7 @@ async function refresh() {
     if (d1) describe("Wireless", "Bluetooth + 2.4 GHz");
     show("specs",true);
     await readLighting(target,version);
-    if (device === target) keyTools.open(target,version,layers?.getUint8(1));
+    if (device === target) await keyTools.open(target,version,layers?.getUint8(1));
     message(el("lighting").hidden ? "Lighting unavailable on this firmware." : "Wired mode");
     if (d1 && device === target) timer = setInterval(()=>run(async t=>displayD1(await exchange(t,8,0,16)),true),5000);
   });

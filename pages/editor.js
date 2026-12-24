@@ -21,18 +21,65 @@ const keyTools = (() => {
   group("Numpad",83,["Num Lock",...[... "/*-+"].map(x=>"Pad "+x),"Pad Enter",...[..."1234567890."].map(x=>"Pad "+x)]);
   group("Modifiers",224,["Left Ctrl","Left Shift","Left Alt","Left GUI","Right Ctrl","Right Shift","Right Alt","Right GUI"]);
   $("assignment").append(...groups);
-  const label = n => names.get(n) ?? (n===0 ? "Disabled" : "QMK 0x"+n.toString(16).padStart(4,"0"));
+  // Display-only codes. Keep these out of the writable assignment list.
+  const special = new Map([[0,"Disabled"],[189,"Screen+"],[190,"Screen−"]]);
+  function displayRange(start,list) { list.forEach((s,i)=>special.set(start+i,s)); }
+  displayRange(168,["Mute","Vol+","Vol−","Next","Prev","Stop","Play/Pause"]);
+  displayRange(0x7840,["RGB on","RGB off","RGB","Mode+","Mode−","Hue+","Hue−","Sat+","Sat−","Light+","Light−","Speed+","Speed−"]);
+  const kick=["RF DFU","USB","2.4G","BT1","BT2","BT3","Task","Search","Voice","Console","DND","Print","Print app","Win lock","Reset","Sleep","Battery","RGB test","Shift grave","Side light+","Side light−","Side mode","Side hue","Side speed+","Side speed−"];
+  function label(n) {
+    if(n===undefined) return "…";
+    if(n>=0x5220 && n<=0x523f) return "Fn "+(n-0x5220);
+    if(base!==null && kick[n-0x7e00]) return kick[n-0x7e00];
+    return names.get(n) ?? special.get(n) ?? "0x"+n.toString(16).padStart(4,"0");
+  }
+  const short = {Disabled:"×",Transparent:"▽",Backspace:"⌫",Delete:"Del",Insert:"Ins",Enter:"↵",Minus:"−",Equal:"=",Backslash:"\\",Semicolon:";",Quote:"'",Grave:"`",Comma:",",Period:".",Slash:"/",Left:"←",Right:"→",Up:"↑",Down:"↓","Page Up":"PgUp","Page Down":"PgDn","Caps Lock":"Caps","Play/Pause":"▶Ⅱ","Side light+":"☀+","Side light−":"☀−","Side mode":"Mode","Side hue":"Hue","Side speed+":"Spd+","Side speed−":"Spd−",Battery:"Batt","Screen+":"☀+","Screen−":"☀−"};
   let target, meta, keys, caps=[], mode, selection, undo, plan, testing=false, epoch=0;
   const seen = new Set();
   const layer = () => Number($("layer").value);
   let base=null;
   const known=new Map();
+  function stack() {
+    const n=layer();
+    if(base!==null && n===4) return [4,base+1,base];
+    if(base!==null && (n===1 || n===3)) return [n,n-1];
+    return [n];
+  }
   function showLabels() {
     caps.forEach((cap,i)=>{
-      const code=known.get(layer()*keys.length+i);
-      const text=mode==="edit" && names.has(code) ? label(code) : cap.dataset.legend;
-      cap.textContent=text.length>5 ? text.slice(0,4)+"…" : text;
+      const edit=mode==="edit";
+      const codes=stack().map(l=>known.get(l*keys.length+i));
+      const inherited=edit && codes[0]===1;
+      const code=codes.find(n=>n!==1);
+      const name=label(codes.every(n=>n===1)?1:code);
+      const text=short[name] ?? name.replace(/^Left /,"L").replace(/^Right /,"R").replace(/^Pad /,"N");
+      cap.classList.toggle("inherited",inherited);
+      cap.textContent=edit ? text : cap.dataset.legend;
+      cap.style.fontSize=edit && text.length>3 ? Math.min(1.55,7*keys[i][2]/text.length)+"cqw" : "";
+      cap.title=keys[i][4]+(edit?" → "+name+(inherited?" (transparent)":""):"");
+      if(edit) cap.setAttribute("aria-label",cap.title);
     });
+  }
+  async function loadLayer() {
+    const id=epoch, levels=stack();
+    $("tools").inert=$("work").inert=board.inert=true;
+    const indices=levels.flatMap(l=>keys.map((_,i)=>l*keys.length+i));
+    indices.forEach(i=>known.delete(i));
+    showLabels();
+    note("Reading "+layerName(layer())+"…");
+    try {
+      for(const i of indices) {
+        const n=await read(i);
+        if(id!==epoch) return;
+        known.set(i,n);
+      }
+      note(levels.length>1?"Grey keys inherit their assignments.":"Select a key to edit.");
+    } catch(e) {
+      if(id===epoch) note("Incomplete layer · "+e.message+" Refresh to retry.");
+    } finally {
+      $("tools").inert=$("work").inert=board.inert=false;
+      if(id===epoch) showLabels();
+    }
   }
   const layerName = i => base===null ? "Layer "+i :
     ["Mac","Mac + Fn","Windows","Windows + Fn","Side lights · Fn + M"][i] ?? "Extra "+i;
@@ -42,6 +89,7 @@ const keyTools = (() => {
       i===base ? layerName(base)+" · Normal key presses" :
       i===base+1 ? "Hold Fn while pressing the key." :
       i<4 ? "Switch to "+layerName(i-i%2)+(i%2?" and hold Fn":"")+" to use these keys." :
+      i===4 ? "Hold Fn + M · ↑ ↓ brightness, ← effect, → colour, comma / period speed." :
       "Special layer · Does not change normal key presses.";
   }
   function system(value) {
@@ -54,7 +102,12 @@ const keyTools = (() => {
   const editable = n => names.has(n) || n===0;
   const allowed = (index,n) => names.has(n) && (n!==1 || index>=keys.length);
   async function read(index) {
-    const code = (await exchange(target,4,...address(index),255,255)).getUint16(4);
+    const request=()=>exchange(target,4,...address(index),255,255);
+    const reply=await request().catch(error=>{
+      if(error.message!=="No matching VIA reply") throw error;
+      return request();
+    });
+    const code=reply.getUint16(4);
     if (code===65535) throw Error("Keymap read unsupported.");
     return code;
   }
@@ -93,21 +146,34 @@ const keyTools = (() => {
     selection={index,code};
     $("assignment").disabled=!editable(code);
     $("assignment").value=code;
-    note(cap.title+" → "+label(code)+(editable(code)?"":" · Protected assignment"));
+    note(cap.title+(editable(code)?"":" · Protected assignment"));
   }
   $("assignment").onchange=()=>{
     const n=Number($("assignment").value);
     $("writeKey").disabled=!selection || n===selection.code || !allowed(selection.index,n);
-    if(selection) note(caps[selection.index%keys.length].title+" · "+label(selection.code)+" → "+label(n));
+    if(selection) note(keys[selection.index%keys.length][4]+" · "+label(selection.code)+" → "+label(n));
   };
-  $("layer").onchange=()=>{clearSelection();showLabels();};
+  $("layer").onchange=()=>{
+    clearSelection();
+    if(busy) {
+      const id=epoch;
+      const retry=()=>{
+        if(id!==epoch || mode!=="edit") return;
+        if(busy) setTimeout(retry,60);
+        else task(loadLayer);
+      };
+      retry();
+      return;
+    }
+    task(loadLayer);
+  };
   $("writeKey").onclick=()=>task(async()=>{
     const {index,code}=selection, n=Number($("assignment").value);
     if (!editable(code) || !allowed(index,n) || n===code) return;
     await write(index,code,n);
     undo={index,code,n};
     select(index,n);
-    note("Verified on "+layerName(layer())+" · "+caps[index%keys.length].title+" → "+label(n));
+    note("Verified on "+layerName(layer())+" · "+caps[index%keys.length].title);
   });
   $("undoKey").onclick=()=>task(async()=>{
     const {index,code,n}=undo;
@@ -241,14 +307,20 @@ const keyTools = (() => {
       }
     });
   }
-  for(const name of ["edit","test","backup"]) $(name+"Mode").onclick=()=>switchMode(name);
+  for(const name of ["edit","test","backup"]) $(name+"Mode").onclick=()=>{
+    if(name==="edit") task(async()=>{switchMode(name);await loadLayer();});
+    else switchMode(name);
+  };
   function reset() {
     known.clear();
     base=null;
     epoch++;
     stop(); discard();
     target=undo=selection=null;
-    caps.forEach(c=>{
+    caps.forEach((c,i)=>{
+      c.title=keys[i][4];
+      c.style.fontSize="";
+      c.classList.remove("inherited");
       c.textContent=c.dataset.legend;
       c.onclick=c.onkeydown=null;
       c.classList.remove("selected","hit","down");
@@ -287,6 +359,7 @@ const keyTools = (() => {
     if(supported && base!==null && base<layers) $("layer").value=base;
     $("tools").hidden=$("work").hidden=false;
     switchMode(supported?"edit":"test");
+    if(supported) return loadLayer();
   }
   return {open,reset,system};
 })();

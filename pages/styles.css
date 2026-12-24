@@ -32,6 +32,8 @@ button:disabled { opacity:.5; cursor:default }
 #board { position:relative; margin:10px 10px 26px; background:#393939; box-shadow:0 0 0 9px #393939,0 3px 0 9px #222; border-radius:4px; container-type:inline-size }
 #board i { position:absolute; display:grid; place-items:center; background:#fafafa; color:#353535; border:1px solid #444; border-radius:5px; font:500 1.65cqw "Segoe UI",sans-serif; box-shadow:inset 0 -3px var(--glow,#ccc) }
 #board i.knob { border-radius:50%; background:#151515 }
+#board i.knob[role=button] { color:white }
+#board i.inherited { background:#d5d5d5; color:#525252; box-shadow:inset 0 -3px #aaa }
 #board i:hover { background:#dedede }
 .rail,.status-head,#sleepRow,footer { justify-content:space-between }
 .rail,output,dd,#hex { font:14px Consolas,monospace }
