@@ -15,7 +15,17 @@ The web app probes VIA version, layers, uptime and RGB Matrix controls. Standard
 VIA exposes no reliable effect list, so use VIA to select other effects.
 Kick75 D1 adds battery readings, sleep control, diagnostic counters, charge
 history, CSV export and full RGB profiles with optional device save.
-The keyboard drawing is a color preview, not a physical layout.
+D2 adds battery changes and sampling rates for awake and sleep-flag intervals.
+
+On VIA 9–13, select a layer and an ANSI key to read its assignment. Save key
+writes immediately and checks the result. Undo covers the last edit until refresh.
+Backups export all displayed positions on every layer as Companion JSON.
+Restore checks the model, matrix, protocol and layer count, downloads the current
+map and verifies each change. Keep USB connected. An interruption may leave
+a partial restore. Custom and layer-switch assignments are protected.
+Lighting, sleep settings, macros and encoder rotation are outside the keymap file.
+Tester shows browser events at US positions. Remaps, Fn and OS shortcuts can
+affect what the browser sees. Press Escape to stop.
 Profiles and reports stay in this browser, separate from localhost.
 No settings are written on connect.
 For maintainers, run `node build-pages.js` to build the static site in `.build/pages`.

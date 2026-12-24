@@ -14,6 +14,7 @@ function status(label, message) {
 
 function reset() {
   device = null;
+  picker.hidden = false;
   clearPanels();
   show("intro",true);
   el("model").textContent = "NuPhy Companion";
@@ -34,6 +35,8 @@ async function exchange(target, command, value = 0, ...args) {
         if (data.byteLength !== 32) return;
         if (data.getUint8(0) === 255) return reject(new Error("Unsupported VIA command"));
         if (data.getUint8(0) !== command) return;
+        if ((command === 4 || command === 5) &&
+            [1,2,3].some(i => data.getUint8(i) !== packet[i])) return;
         if ((command === 7 || command === 8) &&
             (data.getUint8(1) !== value || data.getUint8(2) !== args[0])) return;
         if (command === 2 && data.getUint8(1) !== value) return;
@@ -88,21 +91,21 @@ function renderDiagnostics(buffer) {
   const info = document.querySelector("#diagInfo");
   const stats = document.querySelector("#diagStats");
   stats.replaceChildren();
-  if (buffer.length < 32 || buffer[15] !== 0xd1) {
+  if (buffer.length < 32 || ![0xd1,0xd2].includes(buffer[15])) {
     info.textContent = "Install the diagnostic firmware to see counters.";
     return;
   }
   const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.length);
   const read24 = offset => view.getUint16(offset, true) + buffer[offset + 2] * 65536;
   const seconds = read24(29);
-  version.textContent = "Firmware D1";
-  version.title = "D1 diagnostic format (0xD1). Exact build unavailable.";
+  version.textContent = "Firmware " + buffer[15].toString(16).toUpperCase();
+  version.title = "Diagnostic format. Exact build unavailable.";
   const counts = [16, 18, 20, 22].map(offset => view.getUint16(offset, true));
   counts.push(read24(24));
   deviceHistory.record({ first: buffer[27], last: buffer[28], seconds, counts });
   info.textContent = buffer[27] <= 100 && buffer[28] <= 100
-    ? `On battery ${buffer[27]}% → ${buffer[28]}% over ${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m. Includes charging breaks.`
-    : "Waiting for battery readings from wireless use.";
+    ? `On battery ${buffer[27]}% → ${buffer[28]}% over ${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m. `
+    : "No wireless readings yet.";
   ["Sleep entries", "Wake attempts", "RF resets", "Sync losses", "Polls during sleep"].forEach((label, i) => {
     const token = document.createElement("span");
     token.className = "summary-token";
@@ -116,16 +119,46 @@ function renderDiagnostics(buffer) {
 
 const sliderIds = {1:"Brightness",3:"Speed",4:"Hue",5:"Saturation"};
 const board = el("board");
-for (const widths of [[...Array(15).fill(1)],[...Array(13).fill(1),2],[1.5,...Array(12).fill(1),1.5],[1.75,...Array(11).fill(1),2.25],[2.25,...Array(10).fill(1),1.75,1],[1.25,1.25,1.25,6.25,1,1,1,1,1]]) {
-  const row = document.createElement("div");
-  for (const width of widths) {
+const picker = el("layoutPreview");
+for (const model of models) picker.add(new Option(model.name,model.productId));
+function drawBoard(pid) {
+  const keys = layouts[pid];
+  const width = Math.max(...keys.map(k=>k[0]+k[2]));
+  const height = Math.max(...keys.map(k=>k[1]+k[3]));
+  board.replaceChildren();
+  board.setAttribute("aria-label", models.find(m=>m.productId===pid).name+" ANSI layout preview");
+  board.style.aspectRatio = width + "/" + height;
+  for (const [x,y,w,h,label] of keys) {
     const cap = document.createElement("i");
-    cap.style.flex = width;
-    row.append(cap);
+    cap.style.cssText = "left:"+100*x/width+"%;top:"+100*y/height+"%;width:"+100*w/width+"%;height:"+100*h/height+"%";
+    cap.title = label;
+    if (label==="Mute") cap.className="knob";
+    if (/^([A-Z]|F\d+|Esc|Fn|Tab|Shift|Enter|Ctrl|←|↑|↓|→)$/.test(label)) cap.textContent=label;
+    board.append(cap);
   }
-  board.append(row);
 }
+picker.onchange = () => drawBoard(Number(picker.value));
+picker.onchange();
 
+const icons = {
+  battery:"M2 6h17v12H2z M22 10v4 M6 10v4 M10 10v4",
+  events:"M2 12h5l3-8 4 16 3-8h5",
+  exportHistory:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+  clearHistory:"M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
+  refresh:"M20 11a8 8 0 1 0-2 7M20 4v7h-7"
+};
+for (const [key,path] of Object.entries(icons)) {
+  const btn = el(key) || document.querySelector("[data-view="+key+"]");
+  btn.insertAdjacentHTML("afterbegin", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>');
+}
+for (const button of document.querySelectorAll("[data-view]")) {
+  button.onclick = () => {
+    for (const b of document.querySelectorAll("[data-view]")) {
+      b.setAttribute("aria-pressed",String(b===button));
+      el(b.dataset.view+"View").hidden = b!==button;
+    }
+  };
+}
 let d1 = false;
 let customRgb = false;
 let values = {};
@@ -141,6 +174,7 @@ function describe(label, value) {
   el("specs").append(dt,dd);
 }
 function clearPanels() {
+  keyTools.reset();
   d1 = customRgb = false;
   values = {};
   clearInterval(timer);
@@ -149,10 +183,11 @@ function clearPanels() {
   board.style.removeProperty("--glow");
   el("presetName").value = "";
 }
-function displayD1(report) {
+async function displayD1(report) {
   const bytes = new Uint8Array(report.buffer, report.byteOffset, report.byteLength);
-  if (bytes[3] !== 1 || bytes[15] !== 0xd1) throw new Error("D1 status unavailable");
+  if (bytes[3] !== 1 || ![0xd1,0xd2].includes(bytes[15])) throw new Error("Diagnostic status unavailable");
   renderDiagnostics(bytes);
+  if (bytes[15] === 0xd2) renderPeriods(await exchange(device,8,0,21).catch(()=>null));
   const powered = bytes[5] & 1;
   const level = powered ? bytes[28] : bytes[4];
   el("power").textContent = (powered ? (bytes[5] === 3 ? "Charging" : "USB power") : "Battery") +
@@ -291,12 +326,12 @@ async function refresh() {
     const model = identify(target);
     if (model === keyboards.kick75) {
       const report = await exchange(target,8,0,16).catch(()=>null);
-      if (report && report.getUint8(15) === 209 && report.getUint8(3) === 1) {
-        displayD1(report);
+      if (report && [209,210].includes(report.getUint8(15)) && report.getUint8(3) === 1) {
+        await displayD1(report);
         d1 = true;
       }
     }
-    describe("Firmware",d1 ? "Kick75 D1" : "VIA · build unknown");
+    describe("Firmware",d1 ? "Kick75 " + document.querySelector("#firmwareVersion").textContent : "VIA · build unknown");
     describe("VIA protocol",version);
     if (layers?.getUint8(1)) describe("Layers",layers.getUint8(1));
     if (time) {
@@ -306,7 +341,8 @@ async function refresh() {
     if (d1) describe("Wireless", "Bluetooth + 2.4 GHz");
     show("specs",true);
     await readLighting(target,version);
-    message(el("lighting").hidden ? "Lighting unavailable on this firmware." : "Changes are applied only on request.");
+    if (device === target) keyTools.open(target,version,layers?.getUint8(1));
+    message(el("lighting").hidden ? "Lighting unavailable on this firmware." : "Wired mode");
     if (d1 && device === target) timer = setInterval(()=>run(async t=>displayD1(await exchange(t,8,0,16)),true),5000);
   });
 }
@@ -328,7 +364,7 @@ function apply(save) {
 el("sleep").onclick = () => run(async target=>{
   if (!d1) return;
   await exchange(target,7,0,17,Number(el("sleep").dataset.next));
-  displayD1(await exchange(target,8,0,16));
+  await displayD1(await exchange(target,8,0,16));
 });
 el("save").onclick = ()=>apply(true);
 el("apply").onclick = ()=>apply(false);
@@ -351,6 +387,9 @@ async function connect(automatic = false) {
     const selected = matches[0];
     if (!selected.opened) await selected.open();
     device = selected;
+    picker.hidden = true;
+    picker.value = selected.productId;
+    drawBoard(selected.productId);
     el("model").textContent = "NuPhy " + identify(device).name;
     el("identity").textContent = "19F5:" + device.productId.toString(16).toUpperCase();
     busy = false;

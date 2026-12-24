@@ -1,3 +1,29 @@
+function renderPeriods(report) {
+  const info = document.querySelector("#diagInfo");
+  if (!report || report.byteLength !== 32) {
+    info.append(" D2 breakdown unavailable.");
+    return;
+  }
+  const data = new DataView(report.buffer, report.byteOffset, 32);
+  if (data.getUint32(0) !== 0x080015d2) {
+    info.append(" Unexpected D2 report.");
+    return;
+  }
+  for (const [offset, label] of [[4, "Awake"], [16, "Sleep flag"]]) {
+    const ms = data.getUint32(offset, true);
+    const drop = data.getInt32(offset + 4, true);
+    const samples = data.getUint32(offset + 8, true);
+    const row = document.createElement("div");
+    const time = Math.floor(ms / 3600000) + "h " + Math.floor(ms / 60000) % 60 + "m";
+    const change = drop > 0 ? "−" + drop : drop < 0 ? "+" + -drop : "0";
+    row.textContent = label + " · " + (ms
+      ? time + " · " + change + " pp · " + (samples * 1000 / ms).toFixed(2) + " readings/s"
+      : "No samples");
+    info.append(row);
+  }
+  info.append("Battery only · skipped intervals " + data.getUint16(28, true));
+}
+
 const deviceHistory = (() => {
   const key = "kick75.d1.history.v1";
   const battery = document.querySelector("#batteryHistory");

@@ -34,7 +34,33 @@
     </header>
     <section class="bench">
       <div class="instrument">
-        <div id="board" aria-hidden="true"></div>
+        <div id="tools" hidden>
+          <button class="ghost" id="editMode">Keymap</button>
+          <button class="ghost" id="testMode">Tester</button>
+          <button class="ghost" id="backupMode">Backups</button>
+        </div>
+        <div id="board" role="group"></div>
+        <div id="work" hidden>
+          <div id="editPane">
+            <select id="layer" aria-label="Layer"></select>
+            <select id="assignment" aria-label="New assignment"></select>
+            <button id="writeKey">Save key</button>
+            <button class="ghost" id="undoKey">Undo</button>
+          </div>
+          <div id="testPane" hidden>
+            <button id="startTest">Start test</button><button class="ghost" id="resetTest">Reset</button>
+            <p>Browser key codes · US positions. Fn and system shortcuts may be invisible. Press Esc to stop.</p>
+          </div>
+          <div id="backupPane" hidden>
+            <button id="exportMap">Download keymap</button>
+            <button class="ghost" id="importMap">Open backup</button>
+            <input id="mapFile" type="file" accept=".json" hidden>
+            <button id="restoreMap" hidden>Restore</button>
+            <p>All ANSI keys and layers. Lighting, macros and sleep settings are separate.</p>
+          </div>
+          <p id="keyNote" role="status"></p>
+        </div>
+        <select id="layoutPreview" aria-label="Preview keyboard layout"></select>
         <div class="rail">
           <span id="identity">USB · QMK / VIA</span>
           <button class="ghost" id="refresh" disabled>Refresh</button>
@@ -75,40 +101,42 @@
       </div>
       <p class="hint" id="diagInfo">Connect via USB to read this session.</p>
       <div id="diagStats" class="summary-bar"></div>
-      <p class="hint">Bluetooth and 2.4 GHz · Counters reset on reboot.</p>
+
     </article>
 
     <article class="panel history">
       <div class="status-head">
-        <h2>Device history</h2>
+        <h2>History</h2>
         <div class="history-actions">
-          <button class="secondary-button" id="exportHistory" disabled>Export CSV</button>
-          <button class="ghost" id="clearHistory" disabled>Clear history</button>
+          <button class="secondary-button" id="exportHistory" disabled>CSV</button>
+          <button class="ghost" id="clearHistory" disabled>Clear</button>
         </div>
       </div>
-      <p class="hint">Times reflect USB sync, not individual events.</p>
-      <div id="sessionReview" hidden>
+
+      <details id="sessionReview" hidden><summary>Session summary</summary>
         <strong id="reviewTitle"></strong>
         <p id="reviewDetails"></p>
         <p id="reviewNote"></p>
+      </details>
+      <div id="historySwitch">
+        <button class="ghost" aria-pressed="true" data-view="battery">Battery</button>
+        <button class="ghost" aria-pressed="false" data-view="events">Events</button>
       </div>
       <div class="editor-grid">
-        <section>
-          <h3>Battery history</h3>
+        <section id="batteryView">
           <div id="plot" hidden>
             <output id="reading"></output>
             <svg id="levels" viewBox="0 0 400 130" role="img" aria-label="Last wireless charge by USB report time"></svg>
             <input id="sample" type="range" min="0" aria-label="Select USB report">
-            <p>Last wireless level per report · oldest to newest</p>
+            <p>Last wireless reading at each USB sync</p>
           </div>
           <div id="batteryHistory" class="history-list"></div>
         </section>
-        <section>
-          <h3>Diagnostic log</h3>
+        <section id="eventsView" hidden>
           <div id="diagnosticLog" class="history-list"></div>
         </section>
       </div>
-      <p id="storageNote" class="hint">Last 500 snapshots in this browser. All Kick75 keyboards share this history.</p>
+      <p id="storageNote" class="hint">USB sync times · 500 reports stored locally</p>
     </article>
 
 
@@ -117,6 +145,8 @@
   </main>
   <script src="./models.js"></script>
   <script src="./history.js"></script>
+  <script src="./layouts.js"></script>
+  <script src="./editor.js"></script>
   <script src="./companion.js"></script>
 </body>
 </html>
