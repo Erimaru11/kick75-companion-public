@@ -25,6 +25,31 @@ const keyTools = (() => {
   let target, meta, keys, caps=[], mode, selection, undo, plan, testing=false, epoch=0;
   const seen = new Set();
   const layer = () => Number($("layer").value);
+  let base=null;
+  const known=new Map();
+  function showLabels() {
+    caps.forEach((cap,i)=>{
+      const code=known.get(layer()*keys.length+i);
+      const text=mode==="edit" && names.has(code) ? label(code) : cap.dataset.legend;
+      cap.textContent=text.length>5 ? text.slice(0,4)+"…" : text;
+    });
+  }
+  const layerName = i => base===null ? "Layer "+i :
+    ["Mac","Mac + Fn","Windows","Windows + Fn","Side lights · Fn + M"][i] ?? "Extra "+i;
+  function hint() {
+    const i=layer();
+    $("layerHint").textContent=base===null ? "Check your firmware’s layer order before saving." :
+      i===base ? layerName(base)+" · Normal key presses" :
+      i===base+1 ? "Hold Fn while pressing the key." :
+      i<4 ? "Switch to "+layerName(i-i%2)+(i%2?" and hold Fn":"")+" to use these keys." :
+      "Special layer · Does not change normal key presses.";
+  }
+  function system(value) {
+    const next=value===0xa1?2:value===0xa2?0:null;
+    if(next===base) return;
+    base=next;
+    if(target) hint();
+  }
   const address = index => [Math.floor(index/keys.length),...keys[index%keys.length].slice(5)];
   const editable = n => names.has(n) || n===0;
   const allowed = (index,n) => names.has(n) && (n!==1 || index>=keys.length);
@@ -50,6 +75,7 @@ const keyTools = (() => {
     });
   }
   function clearSelection() {
+    hint();
     selection=null;
     caps.forEach(c=>c.classList.remove("selected"));
     $("assignment").value="";
@@ -60,6 +86,8 @@ const keyTools = (() => {
   }
   function select(index,code) {
     clearSelection();
+    known.set(index,code);
+    showLabels();
     const cap=caps[index%keys.length];
     cap.classList.add("selected");
     selection={index,code};
@@ -72,14 +100,14 @@ const keyTools = (() => {
     $("writeKey").disabled=!selection || n===selection.code || !allowed(selection.index,n);
     if(selection) note(caps[selection.index%keys.length].title+" · "+label(selection.code)+" → "+label(n));
   };
-  $("layer").onchange=clearSelection;
+  $("layer").onchange=()=>{clearSelection();showLabels();};
   $("writeKey").onclick=()=>task(async()=>{
     const {index,code}=selection, n=Number($("assignment").value);
     if (!editable(code) || !allowed(index,n) || n===code) return;
     await write(index,code,n);
     undo={index,code,n};
     select(index,n);
-    note("Saved · "+label(code)+" → "+label(n));
+    note("Verified on "+layerName(layer())+" · "+caps[index%keys.length].title+" → "+label(n));
   });
   $("undoKey").onclick=()=>task(async()=>{
     const {index,code,n}=undo;
@@ -138,6 +166,7 @@ const keyTools = (() => {
     const {before,changes,after}=plan;
     discard();
     download(before);
+    known.clear();
     undo=null;
     let done=0;
     try {
@@ -195,6 +224,7 @@ const keyTools = (() => {
   function switchMode(next) {
     stop(); clearTest(); discard(); clearSelection();
     mode=next;
+    showLabels();
     for(const name of ["edit","test","backup"]) {
       $(name+"Pane").hidden=name!==mode;
       $(name+"Mode").setAttribute("aria-pressed",String(name===mode));
@@ -213,10 +243,13 @@ const keyTools = (() => {
   }
   for(const name of ["edit","test","backup"]) $(name+"Mode").onclick=()=>switchMode(name);
   function reset() {
+    known.clear();
+    base=null;
     epoch++;
     stop(); discard();
     target=undo=selection=null;
     caps.forEach(c=>{
+      c.textContent=c.dataset.legend;
       c.onclick=c.onkeydown=null;
       c.classList.remove("selected","hit","down");
       c.removeAttribute("role");
@@ -233,6 +266,7 @@ const keyTools = (() => {
     caps.forEach((c,i)=>{
       c.dataset.code=physical(keys[i]);
       if(!c.textContent && !c.classList.contains("knob")) c.textContent=c.title.length>4?c.title.slice(0,3):c.title;
+      c.dataset.legend=c.textContent;
       c.onclick=()=>{
         if(mode!=="edit") return;
         task(async()=>{
@@ -249,9 +283,10 @@ const keyTools = (() => {
     const supported=version>=9 && version<=13 && layers>0 && layers<=32;
     $("editMode").hidden=$("backupMode").hidden=!supported;
     $("layer").replaceChildren();
-    if(supported) for(let i=0;i<layers;i++) $("layer").add(new Option("Layer "+i,i));
+    if(supported) for(let i=0;i<layers;i++) $("layer").add(new Option(layerName(i),i));
+    if(supported && base!==null && base<layers) $("layer").value=base;
     $("tools").hidden=$("work").hidden=false;
     switchMode(supported?"edit":"test");
   }
-  return {open,reset};
+  return {open,reset,system};
 })();

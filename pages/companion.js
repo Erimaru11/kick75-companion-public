@@ -187,6 +187,7 @@ async function displayD1(report) {
   const bytes = new Uint8Array(report.buffer, report.byteOffset, report.byteLength);
   if (bytes[3] !== 1 || ![0xd1,0xd2].includes(bytes[15])) throw new Error("Diagnostic status unavailable");
   renderDiagnostics(bytes);
+  keyTools.system(bytes[14]);
   if (bytes[15] === 0xd2) renderPeriods(await exchange(device,8,0,21).catch(()=>null));
   const powered = bytes[5] & 1;
   const level = powered ? bytes[28] : bytes[4];
