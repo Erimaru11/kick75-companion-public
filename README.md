@@ -1,149 +1,52 @@
 # NuPhy Companion
 
-**[Open NuPhy Companion in your browser](https://erimaru11.github.io/kick75-companion-public/)** · Community web beta
+[Open the web app](https://erimaru11.github.io/kick75-companion-public/) · [Release notes](CHANGELOG.md) · [Report a problem](https://github.com/Erimaru11/kick75-companion-public/issues/new/choose)
 
-Use desktop Chrome or Edge, connect in wired mode and select **Connect keyboard**.
-No install or firmware change is required for compatible QMK/VIA devices.
-The browser asks for permission first. A single authorized keyboard reconnects on page load.
+An independent, open-source editor for compatible NuPhy QMK/VIA keyboards. Use desktop Chrome or Edge and a USB data cable. No account, installation or firmware change is required for basic editing.
 
-Experimental ANSI USB profiles from [NuPhy](https://github.com/nuphy-src/qmk_firmware/tree/nuphy-keyboards/keyboards/nuphy):
-Kick75, Air60 V2, Air75 V2, Air96 V2, Halo75 V2, Halo96 V2 and Gem80.
-Tested with simulated reports. Hardware revisions may differ. No Bluetooth,
-wireless receivers or NuPhyIO support.
+![NuPhy Companion showing the Kick75 layout and seven ANSI profiles](assets/companion-beta.png)
 
-The web app probes VIA version, layers, uptime and RGB Matrix controls. Standard
-VIA exposes no reliable effect list, so use VIA to select other effects.
-Kick75 D1 adds battery readings, sleep control, diagnostic counters, charge
-history, CSV export and full RGB profiles with optional device save.
-D2 adds battery changes and sampling rates for awake and sleep-flag intervals.
-D3 retains D2 diagnostics and adds Side lights for Kick75 ANSI. Preview changes
-the running effect. Save to keyboard persists it. Revert to saved reapplies
-the saved values. Press Read after using Fn + M shortcuts. Status indicators
-can temporarily override the selected effect.
+## First connection
 
-On VIA 9–13, select a layer and an ANSI key to read its assignment. Save key
-writes immediately and checks the result. Undo covers the last edit until refresh.
-Backups export all displayed positions on every layer as Companion JSON.
-Restore checks the model, matrix, protocol and layer count, downloads the current
-map and verifies each change. Keep USB connected. An interruption may leave
-a partial restore. Custom and layer-switch assignments are protected.
-Lighting, sleep settings, macros and encoder rotation are outside the keymap file.
-Tester shows browser events at US positions. Remaps, Fn and OS shortcuts can
-affect what the browser sees. Press Escape to stop.
-Profiles and reports stay in this browser, separate from localhost.
-No settings are written on connect.
-For maintainers, run `node build-pages.js` to build the static site in `.build/pages`.
+1. Set the keyboard to wired mode. Close other keyboard tools.
+2. Open the web app, choose **Connect keyboard** and grant access to your NuPhy. A single authorized keyboard may reconnect automatically. Connecting only reads settings.
+3. Check the detected model and layout. If they differ from your keyboard, disconnect and [report the mismatch](https://github.com/Erimaru11/kick75-companion-public/issues/new/choose).
+4. Choose **Backups → Download keymap**. Keep the JSON file before editing.
+5. In **Keymap**, choose a layer, click a key, select its new assignment and choose **Save key**. Writes take effect immediately. Undo covers the last edit until refresh.
+6. In **Tester**, choose **Start test** and press keys. Escape stops the test. The browser reports US positions and can miss Fn or system shortcuts.
 
-## Local Kick75 edition
+## Compatibility
 
-The following tools and firmware are for Kick75 only. Never flash this image on another model.
+| ANSI model | Evidence | Status |
+| --- | --- | --- |
+| Kick75 | Hardware checks and simulated reports | Beta |
+| Air60 V2, Air75 V2, Air96 V2 | Simulated reports or layout checks | Experimental |
+| Halo75 V2, Halo96 V2, Gem80 | Layout checks | Experimental |
 
-<p align="center">
-  <img src="./assets/kick_site.png" alt="Kick75 Companion" width="1000">
-</p>
+Layouts use [NuPhy’s QMK definitions](https://github.com/nuphy-src/qmk_firmware/tree/nuphy-keyboards/keyboards/nuphy). Hardware revisions can differ. The editor supports VIA protocols 9–13 with a readable layer count. Special actions and layer switches are protected. Standard RGB Matrix controls vary by firmware. Use VIA for unsupported assignments or lighting effects.
 
-Local companion app and firmware patch set for the NuPhy Kick75.
+Bluetooth, wireless receivers, ISO and NuPhyIO are outside this beta. The website does not flash firmware.
 
-This repository contains:
+## Restore a keymap
 
-- a patched `Kick75` keyboard folder that builds on a modern QMK checkout
-- safer wireless sleep defaults for Bluetooth stability
-- a local browser-based companion app for:
-  - firmware safety settings
-  - local profile save/load
-  - live battery and wireless status over USB
-  - live RGB preview and save over USB
-  - sleep toggle over USB
+Choose **Backups → Open backup** and select a trusted Companion JSON from the same model. Check the change count before confirming. The app checks the USB product, protocol, layout matrix and layer count, requests a download of the current map and verifies writes individually. Keep the cable connected. An interruption may leave a partial restore. Full restoration has only been tested in simulation.
 
-## What Works
+Backups include displayed keys across all layers. They exclude macros, encoder rotation, lighting and sleep preferences. A backup with different protected assignments cannot be restored by this editor.
 
-- modern QMK build compatibility for `nuphy/kick75/ansi`
-- safer disconnect sleep behavior
-- VIA still works for keymap edits
-- live battery/status in the companion app over USB via WebHID
-- live RGB preview/save in the companion app over USB via WebHID
+## Firmware and updates
 
-## Current Limits
+**v0.1.0-beta is a web release.** Kick75 D3 remains in testing. No D3 binary is distributed. The older [firmware patch](firmware-patch/) and [local utility](kick75-local-tool/) are separate development tools and do not reproduce the D3 test build.
 
-- the companion app does not read battery directly over Bluetooth
-- build helper scripts are Windows-first
-- macOS users can still build and flash with the standard QMK CLI, but the helper scripts are not written for macOS
-- the app needs a firmware build from this repo to enable live status and live RGB
+The web app recognizes Kick75 diagnostic formats D1–D3. D1 exposes wireless history and sleep controls, D2 adds separate awake and sleep-flag readings, and D3 adds side lighting. A diagnostic format does not identify an exact build. Battery percentages are estimates. Status checks during sleep do not measure electrical current.
 
-## Repo Layout
+**Updates** shows project announcements shipped with the site. Firmware notices require a matching model and supported diagnostic format. There is no automatic check against the NuPhy catalog. See [testing notes and planned fixes](CHANGELOG.md).
 
-`firmware-patch/`
-    public source of truth for the Kick75 firmware patch
-    sync this into keyboards/nuphy/kick75/ansi/ inside a real QMK repo
+## Privacy and feedback
 
-`kick75-local-tool/`
-    local companion app, launcher scripts, and build/sync helpers
+The app keeps profiles and diagnostic history in this browser. Downloaded files remain on your device. **Quick guide → Download device details** creates an optional support file without keystrokes, serial numbers or keymaps. Review it before attaching it to a public issue.
 
-`KICK75_WORKFLOW.md`
-    build, flash, and daily workflow notes
+## Build the web app
 
+Run `node build-pages.js` from the repository root. Serve `.build/pages` on localhost or HTTPS. The static build uses an explicit file list and needs no package install.
 
-## Quick Start
-
-### 1. Prepare a real QMK clone
-
-Use a normal git-based QMK checkout for building and flashing. Do not build from an extracted archive with missing submodules.
-
-On Windows with QMK MSYS:
-
-```sh
-qmk setup
-```
-
-### 2. Sync the patched Kick75 files
-
-Run the manager:
-
-- `kick75-local-tool/kick75-manager.cmd`
-
-Then:
-
-1. set your real QMK repo path
-2. sync patched files
-3. build firmware
-
-### 3. Flash once for live features
-
-Live status and live RGB require the patched firmware. After that first flash, RGB changes from the app no longer require rebuild/flash.
-
-### 4. Run the local app
-
-From `kick75-local-tool/`:
-
-```powershell
-npm start
-```
-
-or use:
-
-- `kick75-local-tool/start-app.cmd`
-
-Then open:
-
-- `http://127.0.0.1:41775`
-
-Use Chrome or Edge for WebHID support.
-
-## Public Release Notes
-
-Before publishing or tagging a release:
-
-- test build on a clean real QMK clone
-- test flash on hardware
-- confirm:
-  - VIA works
-  - battery status works over USB
-  - live RGB preview works over USB
-  - sleep toggle works
-- do not include any user-specific `qmk_firmware_real` clone
-- do not include the local `qmk_firmware-20260111` snapshot unless you intentionally want to publish a full working tree
-- do not commit `kick75-local-tool/settings.json`
-
-## License
-
-This project includes and modifies QMK-derived firmware source. Use the GPL-2.0-or-later terms in `LICENSE`.
+Independent community project, unaffiliated with NuPhy. [GPL-2.0-or-later](LICENSE).

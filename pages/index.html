@@ -16,6 +16,7 @@
         <p id="connectionHint" role="status">Connect over USB in Chrome or Edge.</p>
       </div>
       <nav>
+        <button class="ghost" id="guideButton" aria-haspopup="dialog">Quick guide</button>
         <select id="theme" aria-label="Theme" title="Theme">
           <option value="auto">System</option>
           <option value="light">Light</option>
@@ -26,6 +27,24 @@
         <button id="disconnectButton" disabled class="ghost">Disconnect</button>
       </nav>
     </header>
+    <dialog id="guide" aria-labelledby="guideHeading">
+      <div class="status-head"><h2 id="guideHeading">Quick guide</h2><form method="dialog"><button class="ghost" autofocus>Close</button></form></div>
+      <ol>
+        <li>Use desktop Chrome or Edge. Switch to wired mode and connect a USB data cable.</li>
+        <li>Choose <b>Connect keyboard</b>. Check that the model and ANSI layout match. If they differ, disconnect before editing.</li>
+        <li>Open <b>Backups → Download keymap</b> before making changes. Keep the JSON file.</li>
+        <li>In <b>Keymap</b>, choose a layer and a key. Select an action and press <b>Save key</b>. This writes immediately. Undo is available until refresh.</li>
+        <li>Try it in <b>Tester</b>. Press Esc to stop. The browser may miss Fn and system shortcuts.</li>
+      </ol>
+      <p>To restore, choose Backups → Open backup. Check the changes and keep USB connected until verification finishes. An interruption can leave a partial restore.</p>
+      <h3>Model support</h3>
+      <p><b>Kick75 ANSI</b> · Tested on hardware. Full restore tested in simulation only.</p>
+      <p><b>Experimental ANSI profiles</b> · Air60 V2, Air75 V2, Air96 V2, Halo75 V2, Halo96 V2 and Gem80. Hardware testing welcome.</p>
+      <p>Requires compatible QMK/VIA firmware. No installation or flashing needed. Lighting varies by firmware.</p>
+      <h3>Having trouble?</h3>
+      <p>Close other keyboard tools, reconnect by USB and refresh. For a bug report, download device details, review them and attach the file to a GitHub issue. No keystrokes or keymaps are included.</p>
+      <div class="action-grid"><button id="supportFile" class="ghost">Download device details</button><a href="https://github.com/Erimaru11/kick75-companion-public/issues/new/choose" target="_blank" rel="noopener">Report a bug ↗</a></div>
+    </dialog>
     <section class="bench">
       <div class="instrument">
         <div id="previewTitle"><h2 id="previewName"></h2><span>ANSI preview</span></div>
@@ -136,13 +155,21 @@
 
 
     </div>
-    <footer>Independent NuPhy utility · Data stays in this browser <a href="https://github.com/Erimaru11/kick75-companion-public" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+    <section class="panel" id="updates">
+      <div class="status-head"><h2>Updates</h2><a href="https://github.com/Erimaru11/kick75-companion-public/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What’s new ↗</a></div>
+      <div class="releaseRows">
+        <div><h3>Companion <span id="webVersion"></span></h3><p>First public beta. Key editor, tester, backups and lighting.</p></div>
+        <div><h3 id="firmwareHeading">Keyboard firmware</h3><p id="firmwareNews" role="status"></p><a id="firmwareNotes" hidden target="_blank" rel="noopener">Review update ↗</a></div>
+      </div>
+    </section>
+    <footer>Independent community project · No affiliation with NuPhy <a href="https://github.com/Erimaru11/kick75-companion-public" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
   </main>
   <script src="./models.js"></script>
   <script src="./history.js"></script>
   <script src="./side.js"></script>
   <script src="./layouts.js"></script>
   <script src="./editor.js"></script>
+  <script src="./release.js"></script>
   <script src="./companion.js"></script>
 </body>
 </html>

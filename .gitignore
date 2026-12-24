@@ -1,0 +1,6 @@
+.build/
+kick75-local-tool/settings.json
+*.bin
+*.hex
+*.uf2
+node_modules/

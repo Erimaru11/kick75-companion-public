@@ -203,6 +203,7 @@ function describe(label, value) {
   el("specs").append(dt,dd);
 }
 function clearPanels() {
+  releaseInfo.show();
   sideLightsUI.reset();
   keyTools.reset();
   d1 = customRgb = false;
@@ -361,10 +362,12 @@ async function refresh() {
     const layers = await exchange(target,17).catch(()=>null);
     const time = await exchange(target,2,1).catch(()=>null);
     const model = identify(target);
+    let diagnosticFormat=null;
     if (model === keyboards.kick75) {
       const report = await exchange(target,8,0,16).catch(()=>null);
       if (report && [209,210,211].includes(report.getUint8(15)) && report.getUint8(3) === 1) {
         await displayD1(report);
+        diagnosticFormat=report.getUint8(15).toString(16).toUpperCase();
         d1 = true;
       }
     }
@@ -379,6 +382,7 @@ async function refresh() {
     if (d1) describe("Wireless", "Bluetooth + 2.4 GHz");
     show("specs",true);
     await readLighting(target,version);
+    if (device===target) releaseInfo.show(model,version,layers?.getUint8(1),diagnosticFormat);
     if (device === target) await keyTools.open(target,version,layers?.getUint8(1));
     message(el("lighting").hidden ? "Lighting unavailable on this firmware." : d1 ? el("firmwareVersion").textContent : "VIA keyboard");
     if (d1 && device === target) timer = setInterval(()=>run(async t=>displayD1(await exchange(t,8,0,16)),true),5000);

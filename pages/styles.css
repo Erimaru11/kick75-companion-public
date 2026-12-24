@@ -2,6 +2,17 @@
 * { box-sizing:border-box }
 body { margin:0; background:white; color:var(--ink); font:15px/1.5 "Segoe UI",sans-serif }
 .shell { width:min(1100px,93%); margin:auto }
+#guide { box-sizing:border-box; width:min(540px,94vw); max-height:86dvh; overflow:auto; background:var(--surface); color:var(--ink); padding:22px; border:1px solid var(--line); border-radius:14px }
+#guide::backdrop { background:#0008 }
+#guide ol { padding-left:22px; font-size:14px }
+#guide li { margin:9px 0 }
+#guide .action-grid { margin-top:18px }
+#guide a,#updates a { font-size:14px; text-decoration:underline; text-underline-offset:3px }
+.releaseRows {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px;margin-top:12px}
+.releaseRows h3 {margin:0}
+#webVersion { font-weight:400; color:var(--muted) }
+#firmwareNotes {display:inline-block;margin-top:8px}
+@media(max-width:980px){.hero nav{margin-left:0;width:100%}}
 h1,h2,h3,p { margin:0 }
 h1 { font-size:23px; letter-spacing:-.7px }
 h2 { font-size:20px; letter-spacing:-.5px; font-weight:600 }
