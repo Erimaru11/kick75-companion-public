@@ -4,7 +4,9 @@
 
 An independent, open-source editor for compatible NuPhy QMK/VIA keyboards. Use desktop Chrome or Edge and a USB data cable. No account, installation or firmware change is required for basic editing.
 
-![NuPhy Companion showing the Kick75 layout and seven ANSI profiles](assets/companion-beta.png)
+![Kick75 Windows keymap, key lighting and D3 side lights in dark mode](assets/companion-keymap.png)
+
+*Kick75 demo with simulated device data. Side lights require the optional D3 test firmware.*
 
 ## First connection
 
@@ -15,7 +17,13 @@ An independent, open-source editor for compatible NuPhy QMK/VIA keyboards. Use d
 5. In **Keymap**, choose a layer, click a key, select its new assignment and choose **Save key**. Writes take effect immediately. Undo covers the last edit until refresh.
 6. In **Tester**, choose **Start test** and press keys. Escape stops the test. The browser reports US positions and can miss Fn or system shortcuts.
 
+![Key tester highlighting WASD, the space bar and arrow keys](assets/companion-tester.png)
+
+*Tester demo with simulated key presses.*
+
 ## Compatibility
+
+![Air96 V2 layout preview and the seven available ANSI keyboard profiles](assets/companion-models.png)
 
 | ANSI model | Evidence | Status |
 | --- | --- | --- |
