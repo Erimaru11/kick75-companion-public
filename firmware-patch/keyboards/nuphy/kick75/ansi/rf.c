@@ -246,6 +246,33 @@ void RF_Protocol_Receive(void) {
                     }
 
                     dev_info.rf_charge = Usart_Mgr.RXDBuf[7];
+                    uint8_t pct = Usart_Mgr.RXDBuf[8];
+                    if (!(dev_info.rf_charge & 1) && dev_info.link_mode != LINK_USB && pct <= 100) {
+                        // Only attribute changes between adjacent, same-state samples.
+                        uint32_t now = timer_read32();
+                        uint32_t dt = now - kick_diag.last_ms;
+                        if (kick_diag.continuous && dt && dt <= 1000 &&
+                            kick_diag.previous_sleep == kick_diag.sleeping) {
+                            kick_period_t *period = &kick_diag.period[kick_diag.sleeping];
+                            if (UINT32_MAX - period->ms >= dt) {
+                                period->ms += dt;
+                                period->intervals++;
+                                period->drop += (int)kick_diag.last_pct - pct;
+                            }
+                        } else if (kick_diag.last_pct != 255) {
+                            kick_count(&kick_diag.excluded);
+                        }
+                        kick_diag.continuous = true;
+                        kick_diag.previous_sleep = kick_diag.sleeping;
+                        kick_diag.last_ms = now;
+                        kick_diag.last_pct = pct;
+                        if (kick_diag.first_pct == 255) {
+                            kick_diag.first_ms = kick_diag.last_ms;
+                            kick_diag.first_pct = pct;
+                        }
+                    } else {
+                        kick_diag.continuous = false;
+                    }
 
                     if (Usart_Mgr.RXDBuf[8] <= 100) dev_info.rf_baterry = Usart_Mgr.RXDBuf[8];
                     if (dev_info.rf_charge & 0x01) dev_info.rf_baterry = 100;
@@ -461,6 +488,7 @@ void dev_sts_sync(void) {
         interval_timer = timer_read32();
 
     if (f_rf_reset) {
+        kick_count(&kick_diag.resets);
         f_rf_reset = 0;
         wait_ms(100);
         writePinLow(NRF_RESET_PIN);
@@ -513,10 +541,13 @@ void dev_sts_sync(void) {
         }
     }
 
+    if (kick_diag.sleeping && dev_info.link_mode != LINK_USB && kick_diag.sleeping_polls < 0xffffff)
+        kick_diag.sleeping_polls++;
     uart_send_cmd(CMD_RF_STS_SYSC, 1, 1);
 
     if (dev_info.link_mode != LINK_USB) {
         if (++sync_lost >= 5) {
+            kick_count(&kick_diag.sync_losses);
             sync_lost  = 0;
             f_rf_reset = 1;
         }

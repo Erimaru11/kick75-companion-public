@@ -35,7 +35,7 @@ Backups include displayed keys across all layers. They exclude macros, encoder r
 
 ## Firmware and updates
 
-**v0.1.0-beta is a web release.** Kick75 D3 remains in testing. No D3 binary is distributed. The older [firmware patch](firmware-patch/) and [local utility](kick75-local-tool/) are separate development tools and do not reproduce the D3 test build.
+**[v0.1.0-beta and optional Kick75 D3 files](https://github.com/Erimaru11/kick75-companion-public/releases/tag/v0.1.0-beta)**. D3 is experimental, only for the Kick75 ANSI QMK model. Read the hardware checks and recovery instructions before flashing. Use the web app with D3. The older local utility is a separate development tool.
 
 The web app recognizes Kick75 diagnostic formats D1–D3. D1 exposes wireless history and sleep controls, D2 adds separate awake and sleep-flag readings, and D3 adds side lighting. A diagnostic format does not identify an exact build. Battery percentages are estimates. Status checks during sleep do not measure electrical current.
 

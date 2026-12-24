@@ -21,6 +21,27 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "gpio.h"
 #include "kick75_local_config.h"
 
+typedef struct {
+    uint32_t ms, intervals;
+    int32_t drop;
+} kick_period_t;
+
+typedef struct {
+    kick_period_t period[2]; // awake, sleep flag
+    uint16_t excluded;
+    bool continuous, previous_sleep;
+    uint16_t sleeps, wakes, resets, sync_losses;
+    uint32_t sleeping_polls;
+    uint8_t first_pct, last_pct;
+    uint32_t first_ms, last_ms;
+    bool sleeping;
+} kick75_diag_t;
+extern kick75_diag_t kick_diag;
+
+static inline void kick_count(uint16_t *value) {
+    if (*value < UINT16_MAX) (*value)++;
+}
+
 // Compatibility aliases for older vendor code against current QMK GPIO APIs.
 #define setPinOutput(pin) gpio_set_pin_output(pin)
 #define setPinInputHigh(pin) gpio_set_pin_input_high(pin)

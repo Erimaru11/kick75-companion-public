@@ -24,11 +24,17 @@ const releaseInfo = (() => {
     link.removeAttribute("href");
     const update=released.find(item=>format && item.pid===model?.productId && item.from.includes(format));
     get("firmwareHeading").textContent=model ? model.name+" firmware" : "Keyboard firmware";
-    let text="Kick75 D3 is in testing. No public firmware download. Connect by USB to check your model.";
+    let text="Kick75 ANSI QMK only · D3 is an optional test build. No firmware change is needed for basic editing.";
     if(model) text="This keyboard does not report a comparable firmware version. Check with NuPhy for updates.";
     if(format) text=format==="D3" ? "D3 detected · Test build. We’re tracking sleep, battery drain and side lights." :
-      format+" detected. D3 is still in testing. No public firmware update yet.";
+      format+" detected. D3 adds side lighting and is still in testing.";
+    if(!model || model.productId===0x32d5) {
+      link.href=repo+"/releases/tag/v0.1.0-beta";
+      link.textContent="D3 test build and installation guide ↗";
+      link.hidden=false;
+    }
     if(update) {
+      link.textContent="Review update ↗";
       text="Community update available · "+update.name+". Back up your keymap and check the hardware revision first.";
       link.href=repo+"/releases/tag/"+encodeURIComponent(update.tag);
       link.hidden=false;

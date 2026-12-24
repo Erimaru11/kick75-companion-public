@@ -26,4 +26,17 @@
 
 ### Kick75 D3 · testing only
 
-No firmware is included in this release. D3 adds side-light controls and retains D2 measurements. We’re investigating intermittent Bluetooth wake failures and battery drain. We’ll compare awake and sleep-flag readings, check radio polling and verify whether saved lighting survives power cycles. No sleep or battery fix is claimed. Confirmed changes will be listed in future release notes.
+**Optional, unofficial firmware for NuPhy Kick75 ANSI QMK only.** The web editor works without D3. Do not flash NuPhyIO, ISO, other models or an unverified hardware revision.
+
+D3 adds separate side lighting with wave, spectrum, static, breathing and off modes. Adjust speed, brightness and colour where supported. Preview before saving or revert to the saved settings. Status indicators may temporarily override the effect.
+
+D3 retains D2’s awake and sleep-flag battery readings and radio diagnostics. Bluetooth wake failures and battery drain are still under investigation. D3 does not change the sleep polling interval. We welcome reports about overnight drain, wake failures and whether lighting survives a power cycle.
+
+### Installing D3
+
+1. Verify the Kick75 ANSI QMK hardware, USB ID 19F5:32D5 and STM32F072 with STM32 DFU. If unsure, stop. Obtain the correct original firmware and recovery instructions first. Flashing can reset settings or leave the keyboard unusable until recovery.
+2. Export your keymap and diagnostics. Close other keyboard tools. Download **kick75-ansi-diag-d3.bin** from Assets and verify its SHA-256 against **SHA256SUMS.txt**.
+3. Use a USB data cable in wired mode. Open the BIN in [QMK Toolbox](https://github.com/qmk/qmk_toolbox/releases). Enter DFU using the method for your board. Only press Flash when Toolbox detects STM32 DFU. Keep the keyboard connected until Flash complete.
+4. Reconnect in wired mode. Open Companion and check for Firmware D3 and Side lights. If you need to roll back, use the same DFU procedure with the original firmware for your exact revision.
+
+**Build from source** · Extract **kick75-d3-source.tar.gz** into an empty folder. It includes QMK 8c04f471f6ddb0aefb06230c090d297ef00cfdda, the required submodules and the Kick75 patch. In a QMK build environment run `make nuphy/kick75/ansi:default` there. The release build used Arm GCC 15.2.0. GitHub’s automatic source archives contain the Companion repository and patch only.

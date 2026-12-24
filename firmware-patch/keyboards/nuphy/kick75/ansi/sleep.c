@@ -31,6 +31,8 @@ uint8_t uart_send_cmd(uint8_t cmd, uint8_t ack_cnt, uint8_t delayms);
 /**
  * @brief  Sleep Handle.
  */
+kick75_diag_t kick_diag = {.first_pct = 255, .last_pct = 255};
+
 void Sleep_Handle(void) {
     static uint32_t delay_step_timer = 0;
     static uint8_t  usb_suspend_debounce;
@@ -39,11 +41,16 @@ void Sleep_Handle(void) {
     /* 50ms interval */
     if (timer_elapsed32(delay_step_timer) < 50) return;
     delay_step_timer = timer_read32();
+    if (dev_info.link_mode == LINK_USB) kick_diag.continuous = false;
 
     if (f_goto_sleep) {
         f_goto_sleep = 0;
 
         if(user_config.sleep_enable) {
+            if (!kick_diag.sleeping && dev_info.link_mode != LINK_USB) {
+                kick_diag.sleeping = true;
+                kick_count(&kick_diag.sleeps);
+            }
             if (dev_info.rf_state == RF_CONNECT)
                 uart_send_cmd(CMD_SET_CONFIG, 5, 5);
             else
@@ -60,6 +67,10 @@ void Sleep_Handle(void) {
 
     if (f_wakeup_prepare && (no_act_time < 10)) {
         f_wakeup_prepare = 0;
+        if (kick_diag.sleeping) {
+            kick_count(&kick_diag.wakes);
+            kick_diag.sleeping = false;
+        }
 
         writePinHigh(DC_BOOST_PIN);
         writePinHigh(RGB_DRIVER_SDB1);
