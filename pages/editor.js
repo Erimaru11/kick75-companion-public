@@ -55,7 +55,7 @@ const keyTools = (() => {
       const text=short[name] ?? name.replace(/^Left /,"L").replace(/^Right /,"R").replace(/^Pad /,"N");
       cap.classList.toggle("inherited",inherited);
       cap.textContent=edit ? text : cap.dataset.legend;
-      cap.style.fontSize=edit && text.length>3 ? Math.min(1.55,7*keys[i][2]/text.length)+"cqw" : "";
+      cap.style.fontSize=edit && text.length>3 ? Math.min(1.65,7*keys[i][2]/text.length)+"cqw" : "";
       cap.title=keys[i][4]+(edit?" → "+name+(inherited?" (transparent)":""):"");
       if(edit) cap.setAttribute("aria-label",cap.title);
     });
@@ -131,11 +131,12 @@ const keyTools = (() => {
     hint();
     selection=null;
     caps.forEach(c=>c.classList.remove("selected"));
+    $("assignment").options[0].textContent="Choose a key";
     $("assignment").value="";
     $("assignment").disabled=$("writeKey").disabled=true;
     $("undoKey").disabled=!undo;
     groups[0].disabled=layer()===0;
-    note("Select a key to read its assignment.");
+    note("Select a key on the keyboard.");
   }
   function select(index,code) {
     clearSelection();
@@ -145,7 +146,8 @@ const keyTools = (() => {
     cap.classList.add("selected");
     selection={index,code};
     $("assignment").disabled=!editable(code);
-    $("assignment").value=code;
+    $("assignment").value=names.has(code)?code:"";
+    $("assignment").options[0].textContent=names.has(code)?"Choose a key":label(code);
     note(cap.title+(editable(code)?"":" · Protected assignment"));
   }
   $("assignment").onchange=()=>{

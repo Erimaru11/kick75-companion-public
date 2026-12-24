@@ -13,12 +13,13 @@ function status(label, message) {
 }
 
 function reset() {
+  el("detailsToggle").setAttribute("aria-expanded","false");
   device = null;
-  picker.hidden = false;
+  el("previewTitle").hidden=false;
+  picker.onchange();
   clearPanels();
   show("intro",true);
   el("model").textContent = "NuPhy Companion";
-  el("identity").textContent = "USB · QMK / VIA";
   status("Disconnected", "Connect your keyboard in wired mode.");
 }
 
@@ -106,7 +107,7 @@ function renderDiagnostics(buffer) {
   info.textContent = buffer[27] <= 100 && buffer[28] <= 100
     ? `On battery ${buffer[27]}% → ${buffer[28]}% over ${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m. `
     : "No wireless readings yet.";
-  ["Sleep entries", "Wake attempts", "RF resets", "Sync losses", "Polls during sleep"].forEach((label, i) => {
+  ["Times asleep", "Wake attempts", "Radio resets", "Lost connections to radio", "Status checks in sleep"].forEach((label, i) => {
     const token = document.createElement("span");
     token.className = "summary-token";
     const count = counts[i];
@@ -120,9 +121,36 @@ function renderDiagnostics(buffer) {
 const sliderIds = {1:"Brightness",3:"Speed",4:"Hue",5:"Saturation"};
 const board = el("board");
 const picker = el("layoutPreview");
-for (const model of models) picker.add(new Option(model.name,model.productId));
+function miniature(pid) {
+  const keys=layouts[pid];
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  const w=Math.max(...keys.map(k=>k[0]+k[2]))*10+8;
+  const h=Math.max(...keys.map(k=>k[1]+k[3]))*10+8;
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  svg.setAttribute("aria-hidden","true");
+  svg.innerHTML='<rect width="'+w+'" height="'+h+'" rx="6" fill="currentColor"/>';
+  for(const [x,y,width,height,key] of keys) {
+    const cap=document.createElementNS(svg.namespaceURI,"rect");
+    const fill=key==="Space"?"#ffc448":key==="Enter"?"#649aff":key==="Mute"||key==="Esc"?"#ff7357":"var(--surface)";
+    for(const [name,value] of Object.entries({x:x*10+5,y:y*10+5,width:width*10-2,height:height*10-2,rx:key==="Mute"?4:1.6,fill})) cap.setAttribute(name,value);
+    svg.append(cap);
+  }
+  return svg;
+}
+for (const model of models) {
+  picker.add(new Option(model.name,model.productId));
+  const btn=document.createElement("button");
+  btn.className="ghost";
+  btn.dataset.pid=model.productId;
+  btn.append(miniature(model.productId),model.name);
+  btn.onclick=()=>{if(!device){picker.value=model.productId;picker.onchange();}};
+  el("supported").append(btn);
+}
 function drawBoard(pid) {
   const keys = layouts[pid];
+  document.querySelector(".device-mark").replaceChildren(miniature(pid));
+  el("previewName").textContent=models.find(m=>m.productId===pid).name;
+  for(const b of el("supported").children) b.setAttribute("aria-pressed",String(Number(b.dataset.pid)===pid));
   const width = Math.max(...keys.map(k=>k[0]+k[2]));
   const height = Math.max(...keys.map(k=>k[1]+k[3]));
   board.replaceChildren();
@@ -133,7 +161,8 @@ function drawBoard(pid) {
     cap.style.cssText = "left:"+100*x/width+"%;top:"+100*y/height+"%;width:"+100*w/width+"%;height:"+100*h/height+"%";
     cap.title = label;
     if (label==="Mute") cap.className="knob";
-    if (/^([A-Z]|F\d+|Esc|Fn|Tab|Shift|Enter|Ctrl|←|↑|↓|→)$/.test(label)) cap.textContent=label;
+    const compact={Mute:"",Backsp:"⌫",PageUp:"PgUp",PageUP:"PgUp",PageDn:"PgDn",Print:"Prt",Pause:"Pau",Space:"",":":";",'"':"'"};
+    cap.textContent=compact[label] ?? (label.length===2 && !/^F\d$|^Fn$/.test(label) ? label[1] : label);
     board.append(cap);
   }
 }
@@ -265,6 +294,7 @@ async function readLighting(target, version) {
 function preview() {
   const color = hsvToHex(values[4] ?? 0, values[5] ?? 0, values[1] ?? 255);
   el("hex").textContent = 4 in values ? color : "";
+  el("hex").style.setProperty("--sample",color);
   board.style.setProperty("--glow", color);
   el("lighting").style.setProperty("--hue", hsvToHex(values[4] ?? 0,255,255));
 }
@@ -338,7 +368,8 @@ async function refresh() {
         d1 = true;
       }
     }
-    describe("Firmware",d1 ? "Kick75 " + document.querySelector("#firmwareVersion").textContent : "VIA · build unknown");
+    describe("USB ID","19F5:" + target.productId.toString(16).toUpperCase());
+    describe("Firmware",d1 ? el("firmwareVersion").textContent.replace("Firmware ","") : "VIA · version unknown");
     describe("VIA protocol",version);
     if (layers?.getUint8(1)) describe("Layers",layers.getUint8(1));
     if (time) {
@@ -349,7 +380,7 @@ async function refresh() {
     show("specs",true);
     await readLighting(target,version);
     if (device === target) await keyTools.open(target,version,layers?.getUint8(1));
-    message(el("lighting").hidden ? "Lighting unavailable on this firmware." : "Wired mode");
+    message(el("lighting").hidden ? "Lighting unavailable on this firmware." : d1 ? el("firmwareVersion").textContent : "VIA keyboard");
     if (d1 && device === target) timer = setInterval(()=>run(async t=>displayD1(await exchange(t,8,0,16)),true),5000);
   });
 }
@@ -377,7 +408,6 @@ el("save").onclick = ()=>apply(true);
 el("apply").onclick = ()=>apply(false);
 el("read").onclick = refresh;
 let original = {};
-el("supported").textContent = models.map(m=>m.name).join(" · ");
 async function connect(automatic = false) {
   if (busy || device) return;
   busy = true;
@@ -394,11 +424,10 @@ async function connect(automatic = false) {
     const selected = matches[0];
     if (!selected.opened) await selected.open();
     device = selected;
-    picker.hidden = true;
+    el("previewTitle").hidden=true;
     picker.value = selected.productId;
     drawBoard(selected.productId);
     el("model").textContent = "NuPhy " + identify(device).name;
-    el("identity").textContent = "19F5:" + device.productId.toString(16).toUpperCase();
     busy = false;
     await refresh();
   } catch (error) {
@@ -412,6 +441,10 @@ async function connect(automatic = false) {
 el("connectButton").onclick = () => connect();
 
 el("refresh").onclick = () => refresh();
+el("detailsToggle").onclick = event => {
+  const btn=event.currentTarget;
+  btn.setAttribute("aria-expanded",String(btn.getAttribute("aria-expanded")!=="true"));
+};
 el("disconnectButton").onclick = async () => {
   const target = device;
   reset();

@@ -10,13 +10,7 @@
 <body>
   <main class="shell" id="shell">
     <header class="hero">
-      <svg class="device-mark" viewBox="0 0 56 40" fill="none" aria-hidden="true">
-        <rect x="1" y="2" width="54" height="36" rx="8" fill="currentColor"/>
-        <path stroke="var(--surface)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7" d="M9 11h34M9 19h26M9 28h3M40 28h8"/>
-        <circle cx="47" cy="11" r="3" fill="#ff7456"/>
-        <path stroke="#669cff" stroke-width="4" stroke-linecap="round" d="M40 19h7"/>
-        <path stroke="#ffc94e" stroke-width="4" stroke-linecap="round" d="M17 28h15"/>
-      </svg>
+      <div class="device-mark" aria-hidden="true"></div>
       <div>
         <h1><span id="model">NuPhy Companion</span> <span id="deviceBadge" class="badge muted">Not connected</span></h1>
         <p id="connectionHint" role="status">Connect over USB in Chrome or Edge.</p>
@@ -34,6 +28,7 @@
     </header>
     <section class="bench">
       <div class="instrument">
+        <div id="previewTitle"><h2 id="previewName"></h2><span>ANSI preview</span></div>
         <div id="tools" hidden>
           <button class="ghost" id="editMode">Keymap</button>
           <button class="ghost" id="testMode">Tester</button>
@@ -44,26 +39,26 @@
           <div id="editPane">
             <p id="layerHint" style="flex-basis:100%;margin:0 0 5px"></p>
             <select id="layer" aria-label="Layer"></select>
-            <select id="assignment" aria-label="New assignment"></select>
+            <select id="assignment" aria-label="New assignment"><option value="" disabled>Choose a key</option></select>
             <button id="writeKey">Save key</button>
             <button class="ghost" id="undoKey">Undo</button>
           </div>
           <div id="testPane" hidden>
             <button id="startTest">Start test</button><button class="ghost" id="resetTest">Reset</button>
-            <p>Browser key codes · US positions. Fn and system shortcuts may be invisible. Press Esc to stop.</p>
+            <p>Press keys to highlight them. Your browser may miss Fn or system shortcuts. Esc stops the test.</p>
           </div>
           <div id="backupPane" hidden>
             <button id="exportMap">Download keymap</button>
             <button class="ghost" id="importMap">Open backup</button>
             <input id="mapFile" type="file" accept=".json" hidden>
             <button id="restoreMap" hidden>Restore</button>
-            <p>All ANSI keys and layers. Lighting, macros and sleep settings are separate.</p>
+            <p>Includes all key layers. Excludes lighting, macros and sleep settings.</p>
           </div>
           <p id="keyNote" role="status"></p>
         </div>
-        <select id="layoutPreview" aria-label="Preview keyboard layout"></select>
+        <select id="layoutPreview" aria-label="Preview keyboard layout" hidden></select>
         <div class="rail">
-          <span id="identity">USB · QMK / VIA</span>
+          <button class="ghost" id="detailsToggle" aria-expanded="false" aria-controls="specs">Device details</button>
           <button class="ghost" id="refresh" disabled>Refresh</button>
         </div>
         <dl id="specs" hidden></dl>
@@ -72,23 +67,21 @@
         </div>
       </div>
       <section id="intro">
-        <h2>Connect over USB</h2>
-        <p>Switch to wired mode. In Chrome or Edge, choose Connect keyboard and select your NuPhy.</p>
-        <h3>QMK / VIA models</h3>
-        <p id="supported"></p>
-        <p>Wireless receivers and NuPhyIO are unsupported.</p>
+        <h2>Preview a keyboard</h2>
+        <div id="supported" role="group" aria-label="Keyboard previews"></div>
+        <p>To edit keys, connect your QMK/VIA keyboard by USB in wired mode. Bluetooth, receivers and NuPhyIO aren’t supported.</p>
       </section>
       <section id="lighting" hidden>
-        <div class="status-head"><h2>Lighting</h2><output id="hex"></output></div>
+        <div class="status-head"><h2>Key lighting</h2><output id="hex"></output></div>
         <label id="effectRow">Effect<select id="effect"></select></label>
         <div id="ranges"></div>
         <div class="action-grid">
-          <button class="ghost" id="read">Read</button>
+          <button class="ghost" id="read" title="Reload settings from the keyboard">Reload</button>
           <button id="apply">Preview</button>
           <button class="secondary-button" id="save" hidden>Save to keyboard</button>
         </div>
         <details class="presets">
-          <summary>Local profiles</summary>
+          <summary>Lighting profiles on this device</summary>
           <form id="presetForm"><input id="presetName" aria-label="Profile name" placeholder="Profile name" maxlength="32" required><button>Save locally</button></form>
           <div id="presetList"></div>
         </details>
@@ -110,7 +103,7 @@
       <div class="status-head">
         <h2>History</h2>
         <div class="history-actions">
-          <button class="secondary-button" id="exportHistory" disabled>CSV</button>
+          <button class="secondary-button" id="exportHistory" disabled>Export CSV</button>
           <button class="ghost" id="clearHistory" disabled>Clear</button>
         </div>
       </div>

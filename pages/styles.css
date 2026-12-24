@@ -13,7 +13,43 @@ a:hover { text-decoration:underline }
 .hero,nav,.rail,.action-grid,.history-actions,.status-head,#sleepRow,footer,.presets form,#presetList>div { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
 .hero { padding:24px 0; border-bottom:1px solid var(--line) }
 .hero p { margin:0; max-width:440px }
-.device-mark { width:48px }
+.device-mark { width:78px; flex:none }
+.device-mark svg { display:block; width:100% }
+#previewTitle { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:28px }
+#previewTitle span { color:var(--muted); font-size:13px }
+#supported { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr)); gap:8px; margin:16px 0 }
+#supported button { display:grid; justify-items:center; gap:7px; padding:13px 6px 9px; font-size:13px }
+#supported svg { width:86px; height:36px }
+#supported [aria-pressed=true] { border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink) }
+#supported button:hover { filter:none; border-color:var(--muted) }
+.instrument:has(#previewTitle:not([hidden])) .rail { display:none }
+.instrument:has(#previewTitle:not([hidden])) {display:flex;flex-direction:column}
+.instrument:has(#previewTitle:not([hidden])) #board { margin:auto 10px; flex:none }
+@media(max-width:850px){.instrument:has(#previewTitle:not([hidden])) #board{margin:0 10px 12px}}
+#detailsToggle::after { content:"＋"; margin-left:8px }
+#detailsToggle[aria-expanded=true]::after {content:"−"}
+.rail:has([aria-expanded=false]) + #specs {display:none}
+#sleepRow { margin-top:14px; gap:8px }
+#lighting .action-grid:has(#save:not([hidden])) #apply { color:var(--ink); background:var(--surface); border-color:var(--line) }
+#board i.knob:hover { color:white; background:#333 }
+.hero:has(#disconnectButton:enabled) #deviceBadge:before { background:#229e70 }
+#deviceBadge { display:inline-flex; align-items:center; white-space:nowrap; padding-left:3px }
+#layerHint { color:var(--ink); font-weight:600 }
+#keyNote { min-height:21px }
+#sideLights #sideStatus { font-family:inherit; color:var(--muted) }
+#sideLights #sidePalette { padding:5px }
+#sideLights label:has(input:disabled) { opacity:.5 }
+#lighting #hex:not(:empty)::before { content:""; display:inline-block; width:13px; height:13px; vertical-align:-2px; margin-right:7px; border-radius:50%; background:var(--sample); border:1px solid var(--line) }
+@media(prefers-reduced-motion:no-preference) {
+  button,select,summary { transition:background-color .15s,color .15s,border-color .15s,transform .12s,box-shadow .15s }
+  button:enabled:active { transform:translateY(1px) scale(.98) }
+  #supported svg { transition:transform .18s ease-out }
+  #supported button:hover svg { transform:translateY(-2px) }
+  #board i { transition:background-color .11s,color .11s,transform .09s,box-shadow .09s }
+  #board i.down,#board i[role=button]:active { transform:translateY(1.5px);box-shadow:none }
+  .device-mark svg,#board,#editPane,#testPane,#backupPane,.presets[open] form,#eventsView,#batteryView,#specs { animation:reveal .16s ease-out }
+  @keyframes reveal { from { opacity:.45; translate:0 2px } }
+}
 nav { margin-left:auto; gap:18px }
 button,input,select { color:inherit; font:inherit; min-width:0 }
 button,select,#presetName { padding:9px 13px; font-size:14px; border:1px solid var(--line); background:var(--surface); border-radius:6px }
@@ -74,7 +110,12 @@ time,meter,#levels { display:block; width:100% }
   .bench,.editor-grid { grid-template-columns:100%; gap:24px; padding:22px 0 }
   .shell { max-width:580px }
   .summary-bar { grid-template-columns:repeat(2,1fr) }
-  .device-mark { display:none }
+  .device-mark { width:58px }
+  .hero { gap:12px; padding:16px 0 }
+  .hero>div:nth-child(2) { flex:1; min-width:0 }
+  h1 { font-size:20px }
+  #deviceBadge { padding:0 }
+  #deviceBadge:before { margin-left:0 }
 
 }
 .bench>*,.panel { background:var(--panel); border:1px solid var(--line); padding:24px; border-radius:14px; min-width:0 }
@@ -89,7 +130,7 @@ button svg { vertical-align:middle; margin-right:7px }
 #work :is(button,select) { font-size:13px; padding:8px }
 #assignment { flex:1 1 115px }
 #keyNote { font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
-#board i[role=button] { cursor:pointer; font-size:1.55cqw }
+#board i[role=button] { cursor:pointer; font-size:1.8cqw }
 #board i[role=button]:hover,#board i.selected { background:#235ac5; color:white }
 #board i.hit { background:#98e6bf; color:#111 }
 #board i.down { background:#076648; color:white }

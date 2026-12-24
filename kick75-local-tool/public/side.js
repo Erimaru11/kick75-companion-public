@@ -20,7 +20,7 @@ const sideLightsUI = (() => {
       <div id="sidePalette" role="group" aria-label="Side light colour"></div>
     </div>
     <div class="sideRow">
-      <button class="ghost" id="sideRead">Read</button>
+      <button class="ghost" id="sideRead">Reload</button>
       <button class="ghost" id="sideRevert">Revert to saved</button>
       <button class="ghost" id="sidePreview">Preview</button>
       <button id="sideSave">Save to keyboard</button>
@@ -82,7 +82,7 @@ const sideLightsUI = (() => {
       colour=live[4];
       ready=true;
       paint();
-      status(temporary?"Preview · not saved":id===24?"Saved":"On keyboard");
+      status(temporary?"Preview · not saved":id===24?"Saved":"Saved settings");
     } catch(e) { if(owner===deviceRef) status(e.message); }
     finally {
       if(owner===deviceRef) {
